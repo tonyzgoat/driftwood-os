@@ -1,0 +1,6 @@
+build/
+out/
+tests/results/*.ppm
+tests/work/
+__pycache__/
+*.pyc

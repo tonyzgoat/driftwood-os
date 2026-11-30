@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- isolinux (BIOS) boot menu splash, 640x480. Original, CC BY-SA 4.0. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101A24"/><stop offset="1" stop-color="#1D3443"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <path d="M0 410 C100 394 190 428 320 410 S540 392 640 408 V480 H0Z" fill="#1F4C57"/>
+  <g transform="translate(320 70)">
+    <circle r="30" fill="#E58B6A"/>
+    <circle cy="-4" r="11" fill="#FFF1D6"/>
+    <path d="M-30 6 C-16 2 -7 11 0 6 S20 0 30 6 V30 H-30Z" fill="#2F8F8A"/>
+    <rect x="-19" y="1" width="38" height="6" rx="3" fill="#E8D3B4" transform="rotate(-7)"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- GRUB / isolinux boot menu background. Original, CC BY-SA 4.0. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="768" viewBox="0 0 1024 768">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101A24"/><stop offset="1" stop-color="#1D3443"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1F4C57"/><stop offset="1" stop-color="#112A35"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="768" fill="url(#bg)"/>
+  <path d="M0 610 C160 584 300 640 512 610 S860 580 1024 606 V768 H0Z" fill="url(#sea)"/>
+  <path d="M0 660 C170 636 320 690 520 660 S860 632 1024 656" fill="none" stroke="#7FD1C5" stroke-width="2" opacity="0.3"/>
+  <g transform="translate(512 120)">
+    <circle r="44" fill="#E58B6A"/>
+    <circle cy="-6" r="16" fill="#FFF1D6"/>
+    <path d="M-44 8 C-24 2 -10 16 0 8 S30 0 44 8 V44 H-44Z" fill="#2F8F8A"/>
+    <rect x="-28" y="2" width="56" height="9" rx="4.5" fill="#E8D3B4" transform="rotate(-7)"/>
+  </g>
+  <text x="512" y="210" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="30" font-weight="600" fill="#ECE7DF" letter-spacing="2">Driftwood</text>
+</svg>

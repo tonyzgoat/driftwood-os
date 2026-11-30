@@ -1,0 +1,34 @@
+#!/bin/sh
+# Download (not install) Debian's non-free-firmware packages and unpack them
+# to /root/fw-tree. The binary hook turns that into an opt-in squashfs layer,
+# selected by the "with non-free firmware" boot entry. These packages are
+# redistributable under their vendors' licences; they are kept out of the
+# default boot so the default system is entirely free software.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+FW="
+firmware-misc-nonfree
+firmware-amd-graphics
+firmware-realtek
+firmware-iwlwifi
+firmware-atheros
+firmware-brcm80211
+firmware-libertas
+firmware-intel-sound
+firmware-sof-signed
+"
+
+rm -rf /root/fw-debs /root/fw-tree
+mkdir -p /root/fw-debs /root/fw-tree
+cd /root/fw-debs
+for p in $FW; do
+  apt-get download "$p" || echo "firmware: $p not available, skipping"
+done
+for d in *.deb; do
+  [ -e "$d" ] && dpkg-deb -x "$d" /root/fw-tree
+done
+rm -rf /root/fw-debs
+# Record what the layer contains, for the installer and About this PC.
+mkdir -p /root/fw-tree/usr/share/driftwood
+echo "$FW" | tr ' ' '\n' | sed '/^$/d' > /root/fw-tree/usr/share/driftwood/nonfree-firmware.list

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Runs inside binary/ after live-build has written the boot menus and the
+# root squashfs, just before the ISO is assembled.
+set -e
+
+# 1. Boot menu branding and extra entries (safe graphics, non-free firmware).
+python3 ../config/driftwood-tools/bootmenu.py .
+
+# 2. Opt-in non-free firmware layer. 0500-firmware-nonfree.hook.chroot
+#    unpacked the firmware into chroot/root/fw-tree (excluded from the main
+#    squashfs by config/rootfs/excludes). It ships as its own squashfs that
+#    live-boot only stacks when booted with module=nonfree.
+if [ -d ../chroot/root/fw-tree/usr ]; then
+  mksquashfs ../chroot/root/fw-tree live/firmware-nonfree.squashfs \
+    -comp xz -noappend -no-progress -quiet
+  printf 'filesystem.squashfs\n' > live/filesystem.module
+  printf 'filesystem.squashfs\nfirmware-nonfree.squashfs\n' > live/nonfree.module
+  echo "firmware layer: $(du -h live/firmware-nonfree.squashfs | cut -f1)"
+fi
