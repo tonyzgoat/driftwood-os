@@ -1,0 +1,13 @@
+# Phase 5 — Calamares and what its Debian scripts need inside the live system.
+calamares
+calamares-settings-debian
+cryptsetup
+cryptsetup-initramfs
+keyutils
+grub-pc-bin
+grub-efi-amd64-bin
+grub2-common
+efibootmgr
+mtools
+parted
+os-prober

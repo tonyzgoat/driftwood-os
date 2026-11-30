@@ -1,0 +1,40 @@
+---
+# Driftwood branding for Calamares. Images are rendered from theme/logo at
+# build time (0600-driftwood-installer hook). GPL-3.0-or-later.
+componentName: driftwood
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 920px,640px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         Driftwood
+    shortProductName:    Driftwood
+    version:             "@VERSION@"
+    shortVersion:        "@VERSION@"
+    versionedName:       "Driftwood @VERSION@"
+    shortVersionedName:  "Driftwood @VERSION@"
+    bootloaderEntryName: Driftwood
+    productUrl:          ""
+    supportUrl:          ""
+    knownIssuesUrl:      ""
+    releaseNotesUrl:     ""
+    donateUrl:           ""
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+slideshowAPI:            2
+
+style:
+   SidebarBackground:        "#16232D"
+   SidebarText:              "#ECE7DF"
+   SidebarTextCurrent:       "#FFFFFF"
+   SidebarBackgroundCurrent: "#2F8F8A"

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Installer welcome banner. Original, CC BY-SA 4.0. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F9E6CF"/><stop offset="1" stop-color="#EDB59A"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="240" rx="18" fill="url(#sky)"/>
+  <circle cx="440" cy="110" r="38" fill="#FFF4E0"/>
+  <path d="M0 140 C90 124 180 156 320 140 S520 120 640 138 V222 Q640 240 622 240 H18 Q0 240 0 222Z" fill="#4E9C97"/>
+  <path d="M0 176 C110 160 220 192 340 176 S540 160 640 174 V222 Q640 240 622 240 H18 Q0 240 0 222Z" fill="#2F7A80"/>
+  <text x="48" y="96" font-family="Inter, DejaVu Sans, sans-serif" font-size="40" font-weight="700" fill="#2B2A28">Driftwood</text>
+  <text x="50" y="124" font-family="Inter, DejaVu Sans, sans-serif" font-size="16" fill="#5A554E">Light. Calm. Yours.</text>
+</svg>

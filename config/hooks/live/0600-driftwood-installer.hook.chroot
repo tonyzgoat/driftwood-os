@@ -1,0 +1,56 @@
+#!/bin/sh
+# Phase 5 — Calamares: Driftwood branding on top of Debian's tested
+# calamares-settings-debian configuration (its partitioning, bootloader and
+# offline GRUB install scripts are kept as they are).
+set -e
+SRC=/usr/share/driftwood/theme-src
+VERSION="$(cat /usr/share/driftwood/VERSION)"
+B=/etc/calamares/branding/driftwood
+install -d $B
+sed "s/@VERSION@/$VERSION/g" $SRC/calamares/branding.desc > $B/branding.desc
+cp $SRC/calamares/show.qml $B/show.qml
+rsvg-convert -w 128 -h 128 $SRC/logo/driftwood-logo.svg -o $B/logo.png
+rsvg-convert -w 640 -h 240 $SRC/calamares/welcome.svg -o $B/welcome.png
+
+# Our post-install step: drop live-only bits and, if the user booted with
+# the non-free firmware entry, carry that firmware over to the new system.
+install -d /etc/calamares/modules
+cat > /etc/calamares/modules/shellprocess_driftwood.conf <<'EOF'
+---
+dontChroot: true
+timeout: 600
+script:
+    - command: "rm -f ${ROOT}/usr/share/applications/driftwood-install.desktop ${ROOT}/etc/live/config.conf.d/driftwood.conf"
+    - command: "sh -c 'if grep -q driftwood.nonfree=1 /proc/cmdline && [ -f /run/live/medium/live/firmware-nonfree.squashfs ]; then unsquashfs -f -d ${ROOT} /run/live/medium/live/firmware-nonfree.squashfs; fi'"
+      timeout: 600
+    - command: "sh -c 'for h in ${ROOT}/home/*; do [ -d \"$h\" ] && rm -f \"$h\"/Desktop/driftwood-install.desktop; done; true'"
+i18n:
+    name: "Finishing Driftwood setup"
+EOF
+
+python3 - "$VERSION" <<'PY'
+import re, sys
+p = "/etc/calamares/settings.conf"
+s = open(p).read()
+s = re.sub(r"(?m)^branding:\s*\S+", "branding: driftwood", s)
+if "shellprocess@driftwood" not in s:
+    # Run our step right before the final unmount.
+    s = re.sub(r"(?m)^(\s*-\s*)umount\s*$", r"\1shellprocess@driftwood\n\1umount", s, count=1)
+    m = re.search(r"(?m)^instances:\s*\n((?:\s*#.*\n)*)(\s*)-\s", s)
+    if m:
+        ind = m.group(2)
+        inst = "%s- id: driftwood\n%s  module: shellprocess\n%s  config: shellprocess_driftwood.conf\n" % (ind, ind, ind)
+        s = re.sub(r"(?m)^instances:\s*\n", "instances:\n" + inst, s, count=1)
+    elif re.search(r"(?m)^instances:", s):
+        raise SystemExit("calamares: unexpected instances: format, refusing to guess")
+    else:
+        s = ("instances:\n- id: driftwood\n  module: shellprocess\n"
+             "  config: shellprocess_driftwood.conf\n\n") + s
+open(p, "w").write(s)
+print("calamares: branding=driftwood, shellprocess@driftwood added")
+PY
+
+# The window title and launcher
+for f in /usr/share/applications/calamares.desktop /usr/share/applications/install-debian.desktop; do
+  [ -f "$f" ] && sed -i 's/^Name=.*/Name=Install Driftwood/' "$f" || true
+done
