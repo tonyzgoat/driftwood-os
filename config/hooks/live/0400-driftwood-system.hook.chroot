@@ -1,0 +1,85 @@
+#!/bin/sh
+# System tuning for low-spec machines: zram, masked units, small journal,
+# no background indexers, Flathub, Wine file handling.
+set -e
+
+# ---- zram swap: half of RAM, compressed with zstd (systemd-zram-generator)
+cat > /etc/systemd/zram-generator.conf <<'EOF'
+[zram0]
+zram-size = min(ram / 2, 4096)
+compression-algorithm = zstd
+swap-priority = 100
+EOF
+cat > /etc/sysctl.d/90-driftwood.conf <<'EOF'
+# zram is fast, so swapping to it early beats dropping file cache.
+vm.swappiness = 150
+vm.page-cluster = 0
+vm.vfs_cache_pressure = 60
+# Faster recovery from memory pressure on 1 GB machines.
+vm.watermark_boost_factor = 0
+vm.watermark_scale_factor = 125
+EOF
+
+# ---- small, volatile-friendly journal
+install -d /etc/systemd/journald.conf.d
+cat > /etc/systemd/journald.conf.d/driftwood.conf <<'EOF'
+[Journal]
+SystemMaxUse=50M
+RuntimeMaxUse=20M
+EOF
+
+# ---- mask what a desktop on old hardware doesn't need at boot
+for u in \
+  apt-daily.timer apt-daily-upgrade.timer \
+  man-db.timer e2scrub_all.timer e2scrub_reap.service \
+  ModemManager.service \
+  NetworkManager-wait-online.service systemd-networkd-wait-online.service \
+  packagekit-offline-update.service \
+  avahi-daemon.service avahi-daemon.socket \
+  cups-browsed.service \
+  speech-dispatcher.service \
+  ; do
+  systemctl mask "$u" >/dev/null 2>&1 || true
+done
+# Not masked but on demand: bluetooth.service (started by udev only when an
+# adapter exists), udisks2 and packagekit (D-Bus activated), cups (socket).
+
+# Low-RAM friendly OOM handling.
+systemctl enable systemd-oomd.service >/dev/null 2>&1 || true
+
+# ---- apt: keep installs small, like the image itself
+cat > /etc/apt/apt.conf.d/90driftwood <<'EOF'
+APT::Install-Recommends "false";
+APT::Install-Suggests "false";
+EOF
+
+# ---- Flathub for the App Store (remote only; nothing downloaded now)
+flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+
+# ---- No tracker/baloo/zeitgeist indexers; make sure none sneak in.
+for p in tracker-miner-fs tracker-extract zeitgeist-core baloo-kf5; do
+  dpkg -s "$p" >/dev/null 2>&1 && apt-get -y purge "$p" || true
+done
+
+# ---- live user: Wine and Windows-app tools need no extra groups; add
+# netdev/bluetooth so Wi-Fi and Bluetooth work without passwords.
+mkdir -p /etc/live/config.conf.d
+cat > /etc/live/config.conf.d/driftwood.conf <<'EOF'
+LIVE_USER_DEFAULT_GROUPS="audio cdrom dip floppy video plugdev netdev bluetooth sudo lpadmin scanner"
+EOF
+
+# ---- Network: let NetworkManager manage everything (incl. ethernet in VMs)
+install -d /etc/NetworkManager/conf.d
+cat > /etc/NetworkManager/conf.d/driftwood.conf <<'EOF'
+[main]
+plugins=ifupdown,keyfile
+[ifupdown]
+managed=true
+EOF
+
+# ---- default user dirs + Windows-app MIME types Wine may not register
+update-mime-database /usr/share/mime >/dev/null 2>&1 || true
+
+# ---- test hooks (inert unless driftwood.autotest= is on the command line)
+chmod 0755 /usr/lib/driftwood/autotest /usr/lib/driftwood/root-helper /usr/bin/driftwood-*
+systemctl enable driftwood-autotest.service

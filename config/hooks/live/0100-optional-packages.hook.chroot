@@ -1,0 +1,43 @@
+#!/bin/sh
+# Packages that make the shell nicer but whose availability in the target suite
+# can change between point releases. A missing one must not break the build:
+# each is tried on its own, and what was installed is recorded so the shell
+# can pick a fallback (see shell/driftwood/features.py).
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+OPTIONAL="
+appmenu-gtk3-module
+appmenu-registrar
+xfce4-appmenu-plugin
+vala-panel-appmenu-common
+skippy-xd
+xfdashboard
+keyd
+"
+
+mkdir -p /usr/share/driftwood
+: > /usr/share/driftwood/optional-installed
+for p in $OPTIONAL; do
+  if apt-get install -y --no-install-recommends "$p" >/dev/null 2>&1; then
+    echo "$p" >> /usr/share/driftwood/optional-installed
+    echo "optional: installed $p"
+  else
+    echo "optional: $p not available in this suite, using fallback"
+  fi
+done
+
+# Screen locker: light-locker (lighter, uses LightDM's greeter) if the suite
+# still has it, otherwise xfce4-screensaver. xflock4 works with either.
+if apt-get install -y --no-install-recommends light-locker >/dev/null 2>&1; then
+  echo light-locker >> /usr/share/driftwood/optional-installed
+else
+  apt-get install -y --no-install-recommends xfce4-screensaver
+  echo xfce4-screensaver >> /usr/share/driftwood/optional-installed
+fi
+
+# keyd ships enabled; Driftwood only turns it on when the user picks
+# "Mac-style shortcuts" in Settings > Keyboard.
+if [ -f /lib/systemd/system/keyd.service ] || [ -f /usr/lib/systemd/system/keyd.service ]; then
+  systemctl disable keyd.service >/dev/null 2>&1 || true
+fi

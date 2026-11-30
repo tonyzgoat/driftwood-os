@@ -1,0 +1,21 @@
+# Section 7 - bundled apps (light ones first). LibreOffice and Thunderbird are
+# NOT on the ISO; System Settings > Apps offers them as one-click installs.
+firefox-esr
+mousepad
+ristretto
+atril
+parole
+gstreamer1.0-plugins-good
+gstreamer1.0-libav
+xfce4-terminal
+xfce4-screenshooter
+engrampa
+p7zip-full
+unzip
+galculator
+xfce4-taskmanager
+deja-dup
+gnome-software
+gnome-software-plugin-flatpak
+flatpak
+gnome-disk-utility

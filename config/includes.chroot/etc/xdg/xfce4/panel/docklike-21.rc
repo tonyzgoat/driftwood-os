@@ -1,0 +1,17 @@
+[user]
+pinned=/usr/share/applications/thunar.desktop;/usr/share/applications/firefox-esr.desktop;/usr/share/applications/xfce4-terminal.desktop;/usr/share/applications/mousepad.desktop;/usr/share/applications/org.gnome.Software.desktop;/usr/share/applications/driftwood-windows-apps.desktop;/usr/share/applications/driftwood-settings.desktop;
+indicatorOrientation=0
+indicatorStyle=1
+inactiveIndicatorStyle=1
+indicatorColorFromTheme=false
+indicatorColor=rgba(47,143,138,1)
+inactiveColor=rgba(120,110,100,0.8)
+onlyDisplayVisible=false
+onlyDisplayScreen=false
+showPreviews=true
+showWindowCount=false
+forceIconSize=true
+iconSize=44
+noWindowsListIfSingle=true
+keyComboActive=false
+keyAppCombo=false
