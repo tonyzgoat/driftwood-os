@@ -48,6 +48,18 @@ jobs:
         if: always()
         run: sudo cp /mnt/driftwood-build/build.log out/build.log 2>/dev/null || true
 
+      # Job logs need a GitHub login to read; annotations and the summary
+      # don't. On failure, surface the end of the log there.
+      - name: Show where the build failed
+        if: failure()
+        run: |
+          LOG=out/build.log
+          [ -s "$LOG" ] || { echo "::error title=build.log::no build.log (failed before lb build)"; exit 0; }
+          { echo '### build.log (last 150 lines)'; echo '```'; tail -n 150 "$LOG"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -nE '^(E:|W: Unable|Error|error:|.*Unable to locate package|.*has no installation candidate|P: Begin|.*hook.*failed)' "$LOG" | tail -n 40 > /tmp/errs || true
+          msg="$( (cat /tmp/errs; echo '--- tail ---'; tail -n 40 "$LOG") | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          echo "::error title=build.log::${msg:0:60000}"
+
       - name: Upload ISO
         uses: actions/upload-artifact@v4
         with:
