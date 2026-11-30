@@ -1,0 +1,119 @@
+#!/bin/sh
+# Driftwood test hooks. Only runs when the kernel command line contains
+# driftwood.autotest=MODE (the test scripts boot QEMU with -append for that);
+# a normal boot never starts it. Output goes to the first serial port.
+#
+#   measure  wait for the desktop session, let it settle, print RAM/boot/disk
+#   install  scripted install to the first disk (BIOS or UEFI), then power off
+set -u
+MODE="$(sed -n 's/.*driftwood\.autotest=\([a-z]*\).*/\1/p' /proc/cmdline)"
+TTY=/dev/ttyS0
+say() { echo "DRIFTWOOD-TEST: $*" > "$TTY"; echo "DRIFTWOOD-TEST: $*"; }
+
+measure() {
+  # Wait for an X11 session of a real user (up to 5 min).
+  for _ in $(seq 1 60); do
+    loginctl list-sessions --no-legend 2>/dev/null | while read -r sid _ user _; do
+      [ "$(loginctl show-session "$sid" -p Type --value)" = x11 ] && echo "$user"
+    done | grep -q . && break
+    sleep 5
+  done
+  say "session-up $(cut -d' ' -f1 /proc/uptime)"
+  sleep "${SETTLE:-90}"
+  sync; echo 3 > /proc/sys/vm/drop_caches
+  sleep 5
+  say "uptime $(cut -d' ' -f1 /proc/uptime)"
+  say "free-m $(free -m | awk '/^Mem:/{print "total="$2" used="$3" free="$4" shared="$5" buffcache="$6" available="$7}')"
+  say "swap-m $(free -m | awk '/^Swap:/{print "total="$2" used="$3}')"
+  say "zram $(cat /sys/block/zram0/mm_stat 2>/dev/null | awk '{print "orig="$1" compr="$2" mem_used="$3}')"
+  say "systemd-analyze $(systemd-analyze 2>/dev/null | head -n1)"
+  say "graphical-target $(systemd-analyze 2>/dev/null | sed -n 's/.*graphical.target reached after \(.*\) in userspace.*/\1/p')"
+  say "rootfs-used $(df -BM --output=used / | tail -n1 | tr -d ' ')"
+  ps -eo rss=,comm= --sort=-rss | head -n 25 | while read -r rss comm; do say "rss $rss $comm"; done
+  say "measure-done"
+}
+
+install_disk() {
+  set -e
+  DISK=""
+  for d in /dev/vda /dev/sda /dev/nvme0n1; do
+    [ -b "$d" ] || continue
+    # Skip the live medium itself.
+    grep -q "^$d" /proc/mounts && continue
+    DISK=$d; break
+  done
+  [ -n "$DISK" ] || { say "install-fail no-disk"; exit 1; }
+  P=""; case "$DISK" in *nvme*) P=p ;; esac
+  say "install-start $DISK"
+  T=/mnt/target
+  mkdir -p $T
+  if [ -d /sys/firmware/efi ]; then
+    FW=uefi
+    sfdisk "$DISK" <<EOF
+label: gpt
+size=300MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name=ESP
+type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=root
+EOF
+    mkfs.vfat -F32 "${DISK}${P}1"
+    mkfs.ext4 -F -q "${DISK}${P}2"
+    mount "${DISK}${P}2" $T
+    mkdir -p $T/boot/efi
+    ROOTDEV="${DISK}${P}2"
+  else
+    FW=bios
+    sfdisk "$DISK" <<EOF
+label: dos
+type=83, bootable
+EOF
+    mkfs.ext4 -F -q "${DISK}${P}1"
+    mount "${DISK}${P}1" $T
+    ROOTDEV="${DISK}${P}1"
+  fi
+  say "install-unpack"
+  unsquashfs -f -d $T /run/live/medium/live/filesystem.squashfs > /dev/null
+  [ "$FW" = uefi ] && mount "${DISK}${P}1" $T/boot/efi
+  for m in dev dev/pts proc sys run; do mount --bind /$m $T/$m; done
+  [ "$FW" = uefi ] && mount --bind /sys/firmware/efi/efivars $T/sys/firmware/efi/efivars 2>/dev/null || true
+  {
+    echo "UUID=$(blkid -s UUID -o value "$ROOTDEV") / ext4 errors=remount-ro 0 1"
+    [ "$FW" = uefi ] && echo "UUID=$(blkid -s UUID -o value "${DISK}${P}1") /boot/efi vfat umask=0077 0 1"
+  } > $T/etc/fstab
+  echo driftwood-test > $T/etc/hostname
+  # Test account (documented in tests/README.md): user "tester", password "tester".
+  chroot $T useradd -m -s /bin/bash -G sudo,audio,video,netdev,plugdev tester
+  echo 'tester:tester' | chroot $T chpasswd
+  mkdir -p $T/etc/lightdm/lightdm.conf.d
+  printf '[Seat:*]\nautologin-user=tester\nautologin-user-timeout=0\n' > $T/etc/lightdm/lightdm.conf.d/90-autotest.conf
+  # GRUB from the ISO's package pool (same packages Calamares uses).
+  POOL=/run/live/medium/pool
+  if [ "$FW" = uefi ]; then
+    DEBS="$(find $POOL -name 'grub-efi-amd64_*.deb' -o -name 'grub-efi-amd64-signed_*.deb' -o -name 'shim-signed_*.deb' -o -name 'shim-signed-common_*.deb' -o -name 'shim-helpers-amd64-signed_*.deb' -o -name 'grub-efi-amd64-unsigned_*.deb' -o -name 'mokutil_*.deb')"
+  else
+    DEBS="$(find $POOL -name 'grub-pc_*.deb')"
+  fi
+  mkdir -p $T/tmp/debs; cp $DEBS $T/tmp/debs/
+  chroot $T sh -c 'DEBIAN_FRONTEND=noninteractive dpkg -i /tmp/debs/*.deb || DEBIAN_FRONTEND=noninteractive apt-get -y -f install'
+  rm -rf $T/tmp/debs
+  if [ "$FW" = uefi ]; then
+    chroot $T grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=debian --removable --recheck
+  else
+    chroot $T grub-install --target=i386-pc "$DISK"
+  fi
+  chroot $T sh -c 'DEBIAN_FRONTEND=noninteractive apt-get -y purge live-boot live-boot-initramfs-tools live-config live-config-systemd calamares calamares-settings-debian 2>/dev/null || true'
+  rm -f $T/usr/share/applications/driftwood-install.desktop
+  chroot $T update-initramfs -u -k all
+  chroot $T update-grub
+  sync
+  for m in sys/firmware/efi/efivars run sys proc dev/pts dev; do umount $T/$m 2>/dev/null || true; done
+  [ "$FW" = uefi ] && umount $T/boot/efi
+  umount $T
+  say "install-done $FW"
+  sleep 2
+  systemctl poweroff
+}
+
+case "$MODE" in
+  measure) measure ;;
+  install) install_disk ;;
+  *) exit 0 ;;
+esac

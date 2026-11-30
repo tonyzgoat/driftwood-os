@@ -1,0 +1,39 @@
+#!/bin/sh
+# Phase 6 — slimming, run last. Every cut is listed with its reason so the
+# before/after numbers in docs/benchmarks.md can be traced to a line here.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+# Build-only helpers no longer needed in the image.
+rm -rf /usr/share/driftwood/theme-src
+
+# Documentation and man pages (keep copyright files: licences must ship).
+find /usr/share/doc -mindepth 2 ! -name 'copyright' ! -type d -delete 2>/dev/null || true
+find /usr/share/doc -mindepth 1 -type d -empty -delete 2>/dev/null || true
+rm -rf /usr/share/man/?? /usr/share/man/??_* /usr/share/info/* /usr/share/lintian/* /usr/share/linda/*
+
+# Keep that from coming back on updates.
+cat > /etc/dpkg/dpkg.cfg.d/90driftwood-nodoc <<'EOF'
+path-exclude /usr/share/doc/*
+path-include /usr/share/doc/*/copyright
+path-exclude /usr/share/man/??/*
+path-exclude /usr/share/man/??_*/*
+path-exclude /usr/share/info/*
+path-exclude /usr/share/lintian/*
+EOF
+
+# Locales: the installer regenerates the chosen one; live mode uses en_US.
+# Translations of programs (/usr/share/locale) stay — they matter to users.
+
+# Caches and logs
+apt-get -y autoremove --purge || true
+apt-get clean
+rm -rf /var/lib/apt/lists/* /var/cache/apt/*.bin /var/cache/debconf/*-old /var/log/*.log /tmp/* /root/.cache
+find /var/log -type f -exec truncate -s 0 {} + 2>/dev/null || true
+
+# Python bytecode is regenerated on first run; ship it precompiled instead so
+# the first launch of Settings/Find is fast and nothing is written to /usr.
+python3 -m compileall -q /usr/lib/python3/dist-packages/driftwood || true
+
+# Regenerate the initramfs once, now that Plymouth's theme is final.
+update-initramfs -u -k all

@@ -1,0 +1,13 @@
+[Unit]
+Description=Driftwood automated test hooks (only with driftwood.autotest= on the kernel command line)
+ConditionKernelCommandLine=|driftwood.autotest=measure
+ConditionKernelCommandLine=|driftwood.autotest=install
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/driftwood/autotest
+StandardOutput=journal
+
+[Install]
+WantedBy=multi-user.target
