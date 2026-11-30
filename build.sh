@@ -84,6 +84,9 @@ lb config \
 # ---------------------------------------------------------------- config tree
 log "assembling config from $REPO/config"
 cp -a "$REPO/config/." config/
+# Executable bits get lost when the repo is copied as a zip or uploaded
+# through a web page; restore them so live-build can run the hooks.
+chmod 0755 config/hooks/live/* config/includes.chroot/usr/lib/driftwood/* 2>/dev/null || true
 
 # Ship the shell, theme sources and generators into the image. The chroot
 # hooks (config/hooks/live/*.hook.chroot) render SVGs to PNGs, generate the

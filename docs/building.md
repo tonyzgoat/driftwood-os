@@ -7,6 +7,22 @@ package cache.
 
 Disk space: about 15 GB free for the build tree.
 
+## On GitHub Actions (no Linux or admin rights needed)
+
+`.github/workflows/build-iso.yml` builds the ISO on a GitHub-hosted runner
+inside the privileged Debian container from `./Dockerfile`, then runs the
+boot, install and benchmark tests in QEMU with KVM.
+
+1. Push this repository to GitHub. Use a public repo: private repos only
+   get about 500 MB of free artifact storage, and the ISO is larger.
+2. Open the **Actions** tab, choose **Build ISO**, then **Run workflow**.
+   Pushes to `main` also start it.
+3. When it finishes (about 30–60 minutes), download the **driftwood-iso**
+   artifact. **test-results** holds the boot screenshots and benchmark
+   output, and **build-log** holds live-build's full log.
+4. Pushing a tag such as `v0.1.0` also attaches the ISO to a GitHub Release.
+   Release files are limited to 2 GB each.
+
 ## On a Debian 13 (trixie) host
 
 ```sh

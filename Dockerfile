@@ -17,4 +17,4 @@ RUN apt-get update \
 
 ENV DRIFTWOOD_BUILD_DIR=/build
 WORKDIR /src
-CMD ["./build.sh"]
+CMD ["bash", "./build.sh"]
