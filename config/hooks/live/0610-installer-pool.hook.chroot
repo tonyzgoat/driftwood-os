@@ -1,0 +1,17 @@
+#!/bin/sh
+# Offline GRUB packages for the installer. calamares-settings-debian's
+# bootloader-config installs grub-pc (BIOS) or grub-efi-amd64 (+ shim for
+# Secure Boot) into the new system from an apt repository on the ISO.
+# Those two conflict, so live-build's *.list.binary (which resolves the
+# whole list as one install) can't fetch them; download the .debs one by one
+# instead. The binary hook 0910 turns /root/pool-debs into /pool + /dists on
+# the ISO. /root/pool-debs is kept out of the squashfs (config/rootfs/excludes).
+set -e
+rm -rf /root/pool-debs
+mkdir -p /root/pool-debs
+cd /root/pool-debs
+for p in grub-pc grub-efi-amd64 grub-efi-amd64-signed grub-efi-amd64-unsigned \
+         shim-signed shim-signed-common shim-helpers-amd64-signed shim-unsigned mokutil; do
+  apt-get download "$p" || echo "installer pool: $p not available, skipping"
+done
+ls -1 /root/pool-debs

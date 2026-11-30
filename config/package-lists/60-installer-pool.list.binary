@@ -1,7 +1,0 @@
-# Packages copied into the ISO's /pool so Calamares (calamares-settings-debian's
-# bootloader-config) can install the right GRUB flavour offline.
-grub-pc
-grub-efi-amd64
-grub-efi-amd64-signed
-shim-signed
-cryptsetup-initramfs

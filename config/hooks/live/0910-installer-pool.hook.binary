@@ -1,0 +1,22 @@
+#!/bin/sh
+# Publish /root/pool-debs (from 0610-installer-pool.hook.chroot) as a small
+# apt repository on the ISO: /pool/main/... and /dists/<suite>/main/binary-amd64.
+# calamares-settings-debian's sources-media module points the new system's
+# apt at /run/live/medium during install, so GRUB installs offline.
+set -e
+SRC=../chroot/root/pool-debs
+[ -d "$SRC" ] || { echo "installer pool: nothing to publish"; exit 0; }
+SUITE="$(. ../chroot/etc/os-release && echo "$VERSION_CODENAME")"
+mkdir -p pool/main/driftwood "dists/$SUITE/main/binary-amd64"
+cp "$SRC"/*.deb pool/main/driftwood/
+apt-ftparchive packages pool/main > "dists/$SUITE/main/binary-amd64/Packages"
+gzip -9kf "dists/$SUITE/main/binary-amd64/Packages"
+apt-ftparchive \
+  -o "APT::FTPArchive::Release::Origin=Driftwood" \
+  -o "APT::FTPArchive::Release::Label=Driftwood installer pool" \
+  -o "APT::FTPArchive::Release::Suite=$SUITE" \
+  -o "APT::FTPArchive::Release::Codename=$SUITE" \
+  -o "APT::FTPArchive::Release::Architectures=amd64" \
+  -o "APT::FTPArchive::Release::Components=main" \
+  release "dists/$SUITE" > "dists/$SUITE/Release"
+echo "installer pool: $(ls pool/main/driftwood | wc -l) packages for $SUITE"
