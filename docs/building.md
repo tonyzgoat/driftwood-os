@@ -26,7 +26,7 @@ boot, install and benchmark tests in QEMU with KVM.
 ## On a Debian 13 (trixie) host
 
 ```sh
-sudo apt-get install live-build debootstrap xorriso squashfs-tools isolinux \
+sudo apt-get install live-build debootstrap apt-utils xorriso squashfs-tools isolinux \
      syslinux-common grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
      python3 librsvg2-bin curl gpg
 git clone <this repo> driftwood && cd driftwood
@@ -57,7 +57,7 @@ wsl --install -d Debian
 Then, inside the Debian shell:
 
 ```sh
-sudo apt-get update && sudo apt-get install -y live-build debootstrap xorriso \
+sudo apt-get update && sudo apt-get install -y live-build debootstrap apt-utils xorriso \
      squashfs-tools isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin \
      mtools dosfstools python3 librsvg2-bin curl gpg git
 cp -r /mnt/c/path/to/driftwood ~/driftwood && cd ~/driftwood

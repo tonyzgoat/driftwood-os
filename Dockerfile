@@ -10,7 +10,7 @@ FROM debian:trixie
 
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      live-build debootstrap xorriso squashfs-tools isolinux syslinux-common \
+      live-build debootstrap apt-utils xorriso squashfs-tools isolinux syslinux-common \
       grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
       python3 librsvg2-bin ca-certificates curl gpg \
  && rm -rf /var/lib/apt/lists/*

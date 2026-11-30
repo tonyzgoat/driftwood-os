@@ -30,8 +30,8 @@ case "${1:-build}" in
   *) die "unknown command: $1" ;;
 esac
 
-for tool in lb debootstrap xorriso mksquashfs python3 rsvg-convert; do
-  command -v "$tool" >/dev/null || die "missing '$tool' — run: apt-get install live-build debootstrap xorriso squashfs-tools python3 librsvg2-bin"
+for tool in lb debootstrap apt-ftparchive xorriso mksquashfs python3 rsvg-convert; do
+  command -v "$tool" >/dev/null || die "missing '$tool' — run: apt-get install live-build debootstrap apt-utils xorriso squashfs-tools python3 librsvg2-bin"
 done
 
 # A WSL checkout under /mnt/c is case-insensitive and has no device nodes;
