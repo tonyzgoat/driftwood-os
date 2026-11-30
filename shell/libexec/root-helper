@@ -1,0 +1,72 @@
+#!/bin/sh
+# Driftwood root helper — the only thing Settings runs as root (via pkexec).
+# It accepts a fixed set of actions; nothing else is passed to a shell.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+case "$1" in
+  keyd-on)
+    cat > /etc/keyd/driftwood.conf <<'EOF'
+# Driftwood "Mac-style shortcuts": Super+letter acts like Ctrl+letter.
+# Written by System Settings > Keyboard. Turn it off there to undo.
+[ids]
+*
+
+[meta]
+c = C-c
+v = C-v
+x = C-x
+z = C-z
+a = C-a
+s = C-s
+f = C-f
+t = C-t
+n = C-n
+o = C-o
+p = C-p
+r = C-r
+EOF
+    systemctl enable --now keyd.service
+    keyd reload 2>/dev/null || systemctl restart keyd.service
+    ;;
+  keyd-off)
+    rm -f /etc/keyd/driftwood.conf
+    systemctl disable --now keyd.service || true
+    ;;
+  install)
+    case "$2" in
+      libreoffice) PKGS="libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-style-colibre" ;;
+      thunderbird) PKGS="thunderbird" ;;
+      printing)    PKGS="cups system-config-printer printer-driver-all" ;;
+      winvm)       PKGS="qemu-system-x86 qemu-utils qemu-system-gui" ;;
+      *) echo "unknown package set: $2" >&2; exit 2 ;;
+    esac
+    apt-get update
+    # shellcheck disable=SC2086
+    apt-get install -y $PKGS
+    ;;
+  update)
+    apt-get update
+    apt-get -y full-upgrade
+    flatpak update -y --noninteractive 2>/dev/null || true
+    ;;
+  auto-updates)
+    if [ "$2" = on ]; then
+      apt-get install -y unattended-upgrades
+      cat > /etc/apt/apt.conf.d/52driftwood-unattended <<'EOF'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+EOF
+      systemctl unmask apt-daily.timer apt-daily-upgrade.timer
+      systemctl enable --now apt-daily.timer apt-daily-upgrade.timer
+    else
+      rm -f /etc/apt/apt.conf.d/52driftwood-unattended
+      systemctl disable --now apt-daily.timer apt-daily-upgrade.timer || true
+    fi
+    ;;
+  *)
+    echo "usage: root-helper keyd-on|keyd-off|install SET|update|auto-updates on|off" >&2
+    exit 2
+    ;;
+esac

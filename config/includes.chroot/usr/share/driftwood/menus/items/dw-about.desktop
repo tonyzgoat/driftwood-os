@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=About this PC
+Exec=driftwood-settings --panel about
+Icon=computer
+Categories=X-Driftwood-Logo;
+NoDisplay=false
+Terminal=false

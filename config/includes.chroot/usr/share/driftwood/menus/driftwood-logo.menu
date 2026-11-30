@@ -1,0 +1,28 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+  "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<!-- The Driftwood logo menu (top-left of the menu bar). -->
+<Menu>
+  <Name>Driftwood</Name>
+  <AppDir>/usr/share/driftwood/menus/items</AppDir>
+  <Include><Category>X-Driftwood-Logo</Category></Include>
+  <Menu>
+    <Name>Applications</Name>
+    <Directory>driftwood-applications.directory</Directory>
+    <DirectoryDir>/usr/share/driftwood/menus</DirectoryDir>
+    <MergeFile>/etc/xdg/menus/xfce-applications.menu</MergeFile>
+  </Menu>
+  <Layout>
+    <Filename>dw-about.desktop</Filename>
+    <Separator/>
+    <Filename>dw-settings.desktop</Filename>
+    <Filename>dw-appstore.desktop</Filename>
+    <Menuname>Applications</Menuname>
+    <Separator/>
+    <Filename>dw-sleep.desktop</Filename>
+    <Filename>dw-restart.desktop</Filename>
+    <Filename>dw-shutdown.desktop</Filename>
+    <Separator/>
+    <Filename>dw-lock.desktop</Filename>
+    <Filename>dw-logout.desktop</Filename>
+  </Layout>
+</Menu>

@@ -1,0 +1,287 @@
+/* Driftwood GTK3 theme — shared rules.
+ * Original work, GPL-3.0-or-later, Driftwood OS project.
+ *
+ * Structure: gtk.css imports GTK's built-in Adwaita (LGPL, ships inside
+ * libgtk-3 — nothing copied), then colors.css (light or dark palette), then
+ * this file, which restyles the surfaces people see most. The accent colour
+ * is the named colour @dw_accent; System Settings › Appearance overrides it
+ * from ~/.config/gtk-3.0/gtk.css, which GTK loads with higher priority.
+ */
+
+@define-color theme_bg_color @dw_bg;
+@define-color theme_fg_color @dw_fg;
+@define-color theme_base_color @dw_view;
+@define-color theme_text_color @dw_fg;
+@define-color theme_selected_bg_color @dw_accent;
+@define-color theme_selected_fg_color #ffffff;
+@define-color insensitive_fg_color @dw_fg_dim;
+@define-color borders @dw_border;
+@define-color unfocused_borders @dw_border;
+
+/* ---------- base ---------- */
+* {
+  outline-color: alpha(@dw_accent, 0.55);
+  -gtk-secondary-caret-color: @dw_accent;
+}
+
+window, .background {
+  background-color: @dw_bg;
+  color: @dw_fg;
+}
+
+.view, iconview, textview text, treeview.view {
+  background-color: @dw_view;
+  color: @dw_fg;
+}
+
+.view:selected, .view:selected:focus, iconview:selected,
+treeview.view:selected, flowbox flowboxchild:selected,
+list row:selected, textview text selection, entry selection,
+label selection, *:selected {
+  background-color: @dw_accent;
+  color: #ffffff;
+}
+
+/* ---------- headerbars and title bars (CSD apps) ---------- */
+headerbar, .titlebar:not(headerbar) {
+  background-image: none;
+  background-color: @dw_header;
+  border-bottom: 1px solid @dw_border;
+  box-shadow: none;
+  min-height: 42px;
+  padding: 0 8px;
+}
+headerbar:backdrop, .titlebar:backdrop { background-color: @dw_bg; }
+headerbar .title { font-weight: 600; }
+headerbar .subtitle { color: @dw_fg_dim; }
+
+/* Round window controls on the left, matching the xfwm4 theme. */
+headerbar button.titlebutton {
+  min-width: 14px; min-height: 14px;
+  padding: 0; margin: 0 3px;
+  border-radius: 99px;
+  border: none;
+  background-image: none;
+  box-shadow: none;
+  background-color: @dw_btn_idle;
+  color: transparent;
+  -gtk-icon-shadow: none;
+}
+headerbar button.titlebutton.close { background-color: @dw_close; }
+headerbar button.titlebutton:hover { color: alpha(#000000, 0.6); }
+headerbar button.titlebutton.close:hover { background-color: shade(@dw_close, 1.08); }
+headerbar:backdrop button.titlebutton { background-color: @dw_btn_backdrop; }
+
+/* ---------- buttons ---------- */
+button {
+  border-radius: 8px;
+  border: 1px solid @dw_border;
+  background-image: none;
+  background-color: @dw_button;
+  box-shadow: 0 1px alpha(#000000, 0.04);
+  padding: 4px 12px;
+  color: @dw_fg;
+  transition: background-color 120ms ease-out;
+}
+button:hover { background-color: @dw_button_hover; }
+button:active, button:checked { background-color: @dw_button_active; box-shadow: none; }
+button:disabled { color: @dw_fg_dim; background-color: @dw_bg; }
+button.flat { border-color: transparent; background-color: transparent; box-shadow: none; }
+button.flat:hover { background-color: alpha(@dw_fg, 0.07); }
+
+button.suggested-action, button.default {
+  background-color: @dw_accent;
+  border-color: shade(@dw_accent, 0.9);
+  color: #ffffff;
+}
+button.suggested-action:hover { background-color: shade(@dw_accent, 1.08); }
+button.destructive-action {
+  background-color: @dw_close;
+  border-color: shade(@dw_close, 0.9);
+  color: #ffffff;
+}
+
+/* ---------- entries ---------- */
+entry, spinbutton:not(.vertical) {
+  border-radius: 8px;
+  border: 1px solid @dw_border;
+  background-image: none;
+  background-color: @dw_view;
+  color: @dw_fg;
+  min-height: 30px;
+  padding: 0 8px;
+  box-shadow: none;
+}
+entry:focus, spinbutton:focus {
+  border-color: @dw_accent;
+  box-shadow: 0 0 0 2px alpha(@dw_accent, 0.25);
+}
+
+/* ---------- checks, radios, switches ---------- */
+check, radio {
+  border: 1px solid @dw_border_strong;
+  background-image: none;
+  background-color: @dw_view;
+  min-width: 14px; min-height: 14px;
+}
+check { border-radius: 4px; }
+radio { border-radius: 99px; }
+check:checked, radio:checked, check:indeterminate {
+  background-color: @dw_accent;
+  border-color: @dw_accent;
+  color: #ffffff;
+}
+
+switch {
+  border-radius: 99px;
+  border: none;
+  background-image: none;
+  background-color: @dw_border_strong;
+  min-width: 40px; min-height: 22px;
+}
+switch:checked { background-color: @dw_accent; }
+switch slider {
+  border-radius: 99px;
+  border: none;
+  background-image: none;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px alpha(#000000, 0.25);
+  min-width: 20px; min-height: 20px;
+  margin: 1px;
+}
+
+/* ---------- scales, progress ---------- */
+scale trough, progressbar trough {
+  border-radius: 99px;
+  border: none;
+  background-color: @dw_border;
+}
+scale highlight, progressbar progress {
+  border-radius: 99px;
+  border: none;
+  background-image: none;
+  background-color: @dw_accent;
+}
+scale slider {
+  border-radius: 99px;
+  background-image: none;
+  background-color: #ffffff;
+  border: 1px solid @dw_border_strong;
+  box-shadow: 0 1px 2px alpha(#000000, 0.2);
+}
+
+/* ---------- scrollbars: thin overlay style ---------- */
+scrollbar { background-color: transparent; border: none; }
+scrollbar slider {
+  min-width: 6px; min-height: 6px;
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  background-color: alpha(@dw_fg, 0.32);
+}
+scrollbar slider:hover { background-color: alpha(@dw_fg, 0.5); }
+scrollbar slider:active { background-color: @dw_accent; }
+
+/* ---------- menus and popovers: rounded, soft shadow ---------- */
+menu, .menu, .context-menu, popover.menu {
+  background-color: @dw_popover;
+  border: 1px solid @dw_border;
+  border-radius: 10px;
+  padding: 5px;
+}
+menu menuitem, .menu menuitem {
+  border-radius: 6px;
+  padding: 5px 10px;
+  min-height: 18px;
+}
+menu menuitem:hover, .menu menuitem:hover {
+  background-color: @dw_accent;
+  color: #ffffff;
+}
+menu separator, .menu separator { margin: 4px 6px; background-color: @dw_border; }
+
+popover, popover.background {
+  background-color: @dw_popover;
+  border: 1px solid @dw_border;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px alpha(#000000, 0.18);
+}
+modelbutton { border-radius: 6px; padding: 5px 10px; }
+modelbutton:hover { background-color: alpha(@dw_accent, 0.15); }
+
+tooltip, tooltip.background {
+  background-color: alpha(@dw_tooltip, 0.96);
+  color: #F6F1EA;
+  border-radius: 8px;
+  border: none;
+}
+tooltip * { color: #F6F1EA; }
+
+/* ---------- sidebars (Thunar, file choosers, settings) ---------- */
+.sidebar, placessidebar, placessidebar list, stacksidebar,
+.thunar .sidebar, .shortcuts-pane {
+  background-color: @dw_sidebar;
+  border: none;
+}
+placessidebar row, .sidebar row { border-radius: 6px; margin: 1px 6px; }
+placessidebar row:selected, .sidebar row:selected {
+  background-color: alpha(@dw_accent, 0.2);
+  color: @dw_fg;
+}
+
+/* ---------- notebooks / tabs ---------- */
+notebook > header { background-color: @dw_bg; border-color: @dw_border; }
+notebook > header tab { border-radius: 8px 8px 0 0; padding: 4px 12px; }
+notebook > header tab:checked { background-color: @dw_view; box-shadow: inset 0 -2px @dw_accent; }
+
+/* ---------- lists / rows ---------- */
+list, listbox { background-color: @dw_view; }
+row:hover { background-color: alpha(@dw_fg, 0.04); }
+frame > border, .frame { border-color: @dw_border; border-radius: 8px; }
+
+/* ---------- Xfce: panels (menu bar + dock) ---------- */
+.xfce4-panel {
+  font-weight: 500;
+}
+.xfce4-panel button { border: none; background-color: transparent; box-shadow: none; border-radius: 6px; padding: 0 6px; }
+.xfce4-panel button:hover { background-color: alpha(@dw_fg, 0.10); }
+.xfce4-panel button:checked { background-color: alpha(@dw_fg, 0.16); }
+
+/* ---------- Xfce: notifications ---------- */
+#XfceNotifyWindow {
+  background-color: alpha(@dw_popover, 0.97);
+  border: 1px solid @dw_border;
+  border-radius: 14px;
+  color: @dw_fg;
+}
+#XfceNotifyWindow #summary { font-weight: 600; }
+
+/* ---------- Driftwood shell widgets ---------- */
+.dw-find-window { background-color: transparent; }
+.dw-find {
+  background-color: alpha(@dw_popover, 0.97);
+  border: 1px solid @dw_border;
+  border-radius: 16px;
+  padding: 10px;
+}
+.dw-find entry {
+  font-size: 20px;
+  min-height: 44px;
+  border: none;
+  box-shadow: none;
+  background-color: transparent;
+}
+.dw-find row { border-radius: 10px; padding: 6px 8px; }
+.dw-find row:selected { background-color: @dw_accent; color: #ffffff; }
+.dw-find .dw-hint { color: @dw_fg_dim; font-size: 12px; }
+.dw-tile {
+  border-radius: 14px; padding: 12px;
+  background-color: @dw_view; border: 1px solid @dw_border;
+}
+.dw-tile:hover { background-color: alpha(@dw_accent, 0.08); border-color: alpha(@dw_accent, 0.5); }
+.dw-heading { font-size: 18px; font-weight: 700; }
+.dw-dim { color: @dw_fg_dim; }
+.dw-badge-works { color: #2E7D4F; font-weight: 600; }
+.dw-badge-tweaks { color: #B07A12; font-weight: 600; }
+.dw-badge-broken { color: #B23B2A; font-weight: 600; }
+.dw-badge-untested { color: @dw_fg_dim; font-weight: 600; }

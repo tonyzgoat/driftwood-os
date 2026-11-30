@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Driftwood OS logo. Original artwork, CC BY-SA 4.0, Driftwood OS project.
+     A low sun over a weathered plank riding three swells. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7C98B"/>
+      <stop offset="1" stop-color="#E58B6A"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3FA39C"/>
+      <stop offset="1" stop-color="#1F5F6B"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C9A27A"/>
+      <stop offset="0.5" stop-color="#E8D3B4"/>
+      <stop offset="1" stop-color="#B78C63"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="128" cy="128" r="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#disc)">
+    <rect width="256" height="256" fill="url(#sky)"/>
+    <circle cx="128" cy="118" r="38" fill="#FFF1D6" opacity="0.95"/>
+    <path d="M0 138 C40 124 72 152 128 138 S216 124 256 138 V256 H0Z" fill="url(#sea)"/>
+    <path d="M0 170 C44 156 84 184 128 170 S212 156 256 170" fill="none" stroke="#A9E0D6" stroke-width="7" stroke-linecap="round" opacity="0.75"/>
+    <path d="M0 202 C44 188 84 216 128 202 S212 188 256 202" fill="none" stroke="#A9E0D6" stroke-width="7" stroke-linecap="round" opacity="0.5"/>
+    <g transform="rotate(-7 128 140)">
+      <rect x="58" y="128" width="140" height="22" rx="11" fill="url(#wood)"/>
+      <path d="M74 136 H118 M134 142 H182" stroke="#9C7452" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+      <circle cx="160" cy="137" r="3" fill="#9C7452" opacity="0.8"/>
+    </g>
+  </g>
+  <circle cx="128" cy="128" r="112" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3"/>
+</svg>

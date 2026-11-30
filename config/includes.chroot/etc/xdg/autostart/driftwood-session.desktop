@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Driftwood Session
+Comment=Applies Driftwood appearance and starts the compositor
+Exec=driftwood-session
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-XFCE-Autostart-Override=true

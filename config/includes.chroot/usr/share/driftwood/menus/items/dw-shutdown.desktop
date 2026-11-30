@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Shut Down…
+Exec=driftwood-power shutdown
+Icon=system-shutdown
+Categories=X-Driftwood-Logo;
+NoDisplay=false
+Terminal=false

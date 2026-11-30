@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Trash
+Comment=Open the Trash. Drop files here to move them to the Trash.
+Exec=driftwood-trash %F
+Icon=user-trash
+Terminal=false
+NoDisplay=true

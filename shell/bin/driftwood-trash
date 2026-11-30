@@ -1,0 +1,9 @@
+#!/bin/sh
+# Dock Trash: with files dropped on it, move them to the Trash; otherwise
+# open the Trash folder.
+if [ "$#" -gt 0 ]; then
+  gio trash -- "$@" && exit 0
+  notify-send -i user-trash "Trash" "Couldn't move some items to the Trash." 2>/dev/null
+  exit 1
+fi
+exec exo-open --launch FileManager trash:///

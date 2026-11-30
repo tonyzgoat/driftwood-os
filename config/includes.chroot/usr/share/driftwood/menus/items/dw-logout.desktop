@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Log Out…
+Exec=driftwood-power logout
+Icon=system-log-out
+Categories=X-Driftwood-Logo;
+NoDisplay=false
+Terminal=false

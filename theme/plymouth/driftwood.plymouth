@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Driftwood
+Description=Driftwood OS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/driftwood
+ScriptFile=/usr/share/plymouth/themes/driftwood/driftwood.script

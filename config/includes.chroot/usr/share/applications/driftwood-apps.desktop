@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Applications
+Comment=Show all apps
+Exec=driftwood-find --apps
+Icon=driftwood-apps
+Terminal=false
+NoDisplay=true

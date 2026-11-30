@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- "Nightwater" — Driftwood default dark wallpaper. Original, CC BY-SA 4.0. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E1620"/>
+      <stop offset="0.6" stop-color="#18283A"/>
+      <stop offset="1" stop-color="#22394A"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="0.3" cy="0.3" r="0.3">
+      <stop offset="0" stop-color="#9FD3CC" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#9FD3CC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="w1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E4A55"/><stop offset="1" stop-color="#16343F"/>
+    </linearGradient>
+    <linearGradient id="w2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16343F"/><stop offset="1" stop-color="#0F2430"/>
+    </linearGradient>
+    <linearGradient id="w3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0F2430"/><stop offset="1" stop-color="#0A1820"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#moon)"/>
+  <circle cx="576" cy="320" r="62" fill="#E6F2EE" opacity="0.85"/>
+  <circle cx="600" cy="306" r="56" fill="#18283A" opacity="0.9"/>
+  <g fill="#E6F2EE">
+    <circle cx="210" cy="140" r="1.6" opacity="0.7"/><circle cx="420" cy="90" r="1.2" opacity="0.6"/>
+    <circle cx="880" cy="180" r="1.4" opacity="0.6"/><circle cx="1130" cy="110" r="1.8" opacity="0.7"/>
+    <circle cx="1390" cy="220" r="1.2" opacity="0.5"/><circle cx="1610" cy="80" r="1.5" opacity="0.7"/>
+    <circle cx="1780" cy="260" r="1.1" opacity="0.5"/><circle cx="1010" cy="300" r="1.0" opacity="0.4"/>
+  </g>
+  <path d="M0 640 C240 600 470 680 760 640 S1240 580 1500 630 S1820 660 1920 640 V1080 H0Z" fill="url(#w1)"/>
+  <path d="M0 760 C280 720 560 800 880 760 S1380 700 1660 760 S1880 780 1920 770 V1080 H0Z" fill="url(#w2)"/>
+  <path d="M0 900 C320 860 640 940 1000 896 S1520 840 1920 900 V1080 H0Z" fill="url(#w3)"/>
+  <g fill="none" stroke="#7FD1C5" stroke-linecap="round">
+    <path d="M90 680 C280 652 430 706 640 678" stroke-width="2" opacity="0.35"/>
+    <path d="M980 650 C1180 622 1330 676 1540 648" stroke-width="2" opacity="0.3"/>
+    <path d="M380 800 C560 774 720 822 900 798" stroke-width="1.6" opacity="0.25"/>
+    <path d="M520 470 C540 640 560 760 590 900" stroke="#E6F2EE" stroke-width="18" opacity="0.05"/>
+  </g>
+</svg>

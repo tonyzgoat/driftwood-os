@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- "Tideline" — Driftwood default light wallpaper. Original, CC BY-SA 4.0. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F9E6CF"/>
+      <stop offset="0.55" stop-color="#F3CDB0"/>
+      <stop offset="1" stop-color="#E9A98F"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.68" cy="0.42" r="0.32">
+      <stop offset="0" stop-color="#FFF6E4" stop-opacity="1"/>
+      <stop offset="0.35" stop-color="#FFE9C6" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FFE9C6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="w1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7CC2B6"/><stop offset="1" stop-color="#4E9C97"/>
+    </linearGradient>
+    <linearGradient id="w2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4E9C97"/><stop offset="1" stop-color="#2F7A80"/>
+    </linearGradient>
+    <linearGradient id="w3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2F7A80"/><stop offset="1" stop-color="#1D566A"/>
+    </linearGradient>
+    <linearGradient id="w4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1F5468"/><stop offset="1" stop-color="#163C52"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#sun)"/>
+  <circle cx="1306" cy="452" r="96" fill="#FFF4E0" opacity="0.9"/>
+  <path d="M0 600 C220 560 420 640 700 600 S1180 540 1440 590 S1800 620 1920 590 V1080 H0Z" fill="url(#w1)" opacity="0.92"/>
+  <path d="M0 690 C260 650 520 740 820 690 S1320 630 1580 690 S1840 720 1920 700 V1080 H0Z" fill="url(#w2)"/>
+  <path d="M0 800 C300 760 560 850 900 800 S1400 740 1680 800 S1880 820 1920 810 V1080 H0Z" fill="url(#w3)"/>
+  <path d="M0 920 C320 880 620 960 980 915 S1500 860 1920 920 V1080 H0Z" fill="url(#w4)"/>
+  <g fill="none" stroke="#FFF7EA" stroke-linecap="round" opacity="0.35">
+    <path d="M120 640 C260 620 380 660 520 640" stroke-width="3"/>
+    <path d="M1080 610 C1220 590 1340 628 1480 612" stroke-width="3"/>
+    <path d="M300 742 C460 720 600 766 760 742" stroke-width="2.5"/>
+    <path d="M1240 724 C1400 704 1540 748 1700 726" stroke-width="2.5"/>
+  </g>
+</svg>

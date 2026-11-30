@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Quick Look
+Comment=Preview a file
+Exec=driftwood-peek %f
+Icon=document-preview
+Terminal=false
+NoDisplay=true

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- "All apps" dock icon. Original, CC BY-SA 4.0, Driftwood OS project. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3FA39C"/><stop offset="1" stop-color="#1F6E72"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#bg)"/>
+  <g fill="#F6F1EA">
+    <rect x="15" y="15" width="9" height="9" rx="3"/><rect x="27.5" y="15" width="9" height="9" rx="3"/><rect x="40" y="15" width="9" height="9" rx="3"/>
+    <rect x="15" y="27.5" width="9" height="9" rx="3"/><rect x="27.5" y="27.5" width="9" height="9" rx="3" fill="#F7C98B"/><rect x="40" y="27.5" width="9" height="9" rx="3"/>
+    <rect x="15" y="40" width="9" height="9" rx="3"/><rect x="27.5" y="40" width="9" height="9" rx="3"/><rect x="40" y="40" width="9" height="9" rx="3"/>
+  </g>
+</svg>

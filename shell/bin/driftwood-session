@@ -1,0 +1,4 @@
+#!/usr/bin/python3 -I
+import sys
+from driftwood.session import main
+sys.exit(main())

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Restart…
+Exec=driftwood-power restart
+Icon=system-reboot
+Categories=X-Driftwood-Logo;
+NoDisplay=false
+Terminal=false

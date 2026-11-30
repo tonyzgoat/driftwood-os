@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Driftwood Find
+Comment=Search apps, files and settings, or do a quick calculation (Super+Space)
+Exec=driftwood-find
+Icon=system-search
+Terminal=false
+Categories=Utility;
+Keywords=search;find;launcher;calculator;

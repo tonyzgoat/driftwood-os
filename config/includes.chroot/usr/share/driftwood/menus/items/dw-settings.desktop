@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=System Settings…
+Exec=driftwood-settings
+Icon=preferences-system
+Categories=X-Driftwood-Logo;
+NoDisplay=false
+Terminal=false

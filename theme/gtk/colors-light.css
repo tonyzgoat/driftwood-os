@@ -1,0 +1,18 @@
+/* Driftwood light palette ("Sand"). GPL-3.0-or-later. */
+@define-color dw_accent #2F8F8A;
+@define-color dw_bg #F4EFE8;
+@define-color dw_view #FFFDF9;
+@define-color dw_header #EDE6DC;
+@define-color dw_sidebar #ECE5DB;
+@define-color dw_popover #FFFDF9;
+@define-color dw_fg #2B2A28;
+@define-color dw_fg_dim #8E877D;
+@define-color dw_border #DDD4C8;
+@define-color dw_border_strong #C4B9AA;
+@define-color dw_button #FBF8F3;
+@define-color dw_button_hover #FFFFFF;
+@define-color dw_button_active #E6DED3;
+@define-color dw_tooltip #2B2A28;
+@define-color dw_close #D9674F;
+@define-color dw_btn_idle #C9BFB1;
+@define-color dw_btn_backdrop #DDD4C8;

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=App Store…
+Exec=gnome-software
+Icon=org.gnome.Software
+Categories=X-Driftwood-Logo;
+NoDisplay=false
+Terminal=false

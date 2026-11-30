@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Monochrome Driftwood mark for the menu bar (GTK recolours it to the
+     panel's text colour). Fill-only so symbolic recolouring works.
+     CC BY-SA 4.0, Driftwood OS project. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#bebebe" fill-rule="evenodd" d="
+    M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z
+    M8 3.6a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z
+    M2.6 9.6c1.5-.7 2.8.5 5.4 0s3.9-.7 5.4 0v1.2c-1.5-.7-2.8.5-5.4 0s-3.9.7-5.4 0z
+    M3.6 12c1.2-.5 2.3.4 4.4 0s3.2-.5 4.4 0v1c-1.2-.5-2.3.4-4.4 0s-3.2.5-4.4 0z"/>
+</svg>

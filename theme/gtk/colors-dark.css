@@ -1,0 +1,18 @@
+/* Driftwood dark palette ("Nightwater"). GPL-3.0-or-later. */
+@define-color dw_accent #3FA39C;
+@define-color dw_bg #22272B;
+@define-color dw_view #1B1F22;
+@define-color dw_header #2A3035;
+@define-color dw_sidebar #262B30;
+@define-color dw_popover #2A3035;
+@define-color dw_fg #ECE7DF;
+@define-color dw_fg_dim #8D969C;
+@define-color dw_border #394147;
+@define-color dw_border_strong #4C565D;
+@define-color dw_button #30373C;
+@define-color dw_button_hover #384046;
+@define-color dw_button_active #262C30;
+@define-color dw_tooltip #0F1316;
+@define-color dw_close #E0715A;
+@define-color dw_btn_idle #59636A;
+@define-color dw_btn_backdrop #434B51;

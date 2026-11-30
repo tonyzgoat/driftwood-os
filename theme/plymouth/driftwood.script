@@ -1,0 +1,60 @@
+# Driftwood boot splash: logo on a deep-sea background with three dots that
+# swell in turn like a slow tide. GPL-3.0-or-later, Driftwood OS project.
+
+Window.SetBackgroundTopColor(0.063, 0.102, 0.141);
+Window.SetBackgroundBottomColor(0.114, 0.204, 0.263);
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(W / 2 - logo.image.GetWidth() / 2);
+logo.sprite.SetY(H / 2 - logo.image.GetHeight() / 2 - 40);
+
+dot_image = Image("dot.png");
+for (i = 0; i < 3; i++) {
+  dots[i] = Sprite(dot_image);
+  dots[i].SetX(W / 2 - 30 + i * 24);
+  dots[i].SetY(H / 2 + logo.image.GetHeight() / 2 + 10);
+  dots[i].SetOpacity(0.25);
+}
+
+t = 0;
+fun refresh_callback() {
+  t++;
+  for (i = 0; i < 3; i++) {
+    phase = (t / 18) - i * 0.9;
+    o = 0.25 + 0.75 * (Math.Sin(phase) * 0.5 + 0.5);
+    dots[i].SetOpacity(o);
+  }
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# Password prompt (full-disk encryption).
+fun display_password_callback(prompt, bullets) {
+  global.pw_label = Image.Text(prompt, 0.93, 0.91, 0.87, 1, "Sans 12");
+  global.pw_sprite = Sprite(global.pw_label);
+  global.pw_sprite.SetX(W / 2 - global.pw_label.GetWidth() / 2);
+  global.pw_sprite.SetY(H / 2 + 110);
+  s = "";
+  for (i = 0; i < bullets; i++) s += "* ";
+  global.pw_b = Image.Text(s, 0.93, 0.91, 0.87, 1, "Sans 14");
+  global.pw_bs = Sprite(global.pw_b);
+  global.pw_bs.SetX(W / 2 - global.pw_b.GetWidth() / 2);
+  global.pw_bs.SetY(H / 2 + 140);
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_normal_callback() {
+  global.pw_sprite = NULL;
+  global.pw_bs = NULL;
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
+fun message_callback(text) {
+  global.msg = Sprite(Image.Text(text, 0.6, 0.66, 0.7, 1, "Sans 10"));
+  global.msg.SetX(10);
+  global.msg.SetY(H - 24);
+}
+Plymouth.SetMessageFunction(message_callback);

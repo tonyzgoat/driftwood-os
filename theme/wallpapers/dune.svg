@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- "Dune" — warm abstract hills. Original, CC BY-SA 4.0. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBEEDC"/><stop offset="1" stop-color="#F0C9A0"/>
+    </linearGradient>
+    <linearGradient id="d1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EBB98A"/><stop offset="1" stop-color="#D99467"/>
+    </linearGradient>
+    <linearGradient id="d2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D48A60"/><stop offset="1" stop-color="#B8694A"/>
+    </linearGradient>
+    <linearGradient id="d3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A65A43"/><stop offset="1" stop-color="#7E3F33"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <path d="M0 560 C360 420 720 520 1060 470 S1640 380 1920 460 V1080 H0Z" fill="url(#d1)"/>
+  <path d="M0 760 C300 640 700 700 980 640 S1560 560 1920 650 V1080 H0Z" fill="url(#d2)"/>
+  <path d="M0 920 C420 820 820 900 1200 850 S1760 800 1920 840 V1080 H0Z" fill="url(#d3)"/>
+  <path d="M180 590 C480 500 760 560 1040 520" fill="none" stroke="#FFF3E2" stroke-width="2" opacity="0.4"/>
+</svg>

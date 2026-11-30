@@ -1,0 +1,56 @@
+#!/usr/bin/python3 -I
+"""driftwood-bottles: command-line front end to Driftwood's Wine bottles.
+
+  driftwood-bottles list
+  driftwood-bottles create NAME [--windows win10]
+  driftwood-bottles run BOTTLE FILE [ARGS...]
+  driftwood-bottles install BOTTLE INSTALLER [ARGS...]   # waits, registers shortcuts
+  driftwood-bottles winetricks BOTTLE VERB...
+  driftwood-bottles windows BOTTLE win7|win10|win11
+  driftwood-bottles dll BOTTLE DLL native,builtin|builtin|...|remove
+  driftwood-bottles launcher BOTTLE EXE [NAME]
+  driftwood-bottles delete BOTTLE
+"""
+import json
+import sys
+
+from driftwood import bottles
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help", "help"):
+        print(__doc__)
+        return 0
+    cmd, rest = a[0], a[1:]
+    if cmd == "list":
+        for b in bottles.list_bottles():
+            print("%-24s %-8s %s" % (b["id"], b["windows"], ", ".join(x["name"] for x in b["apps"])))
+    elif cmd == "create":
+        win = "win10"
+        if "--windows" in rest:
+            i = rest.index("--windows")
+            win = rest[i + 1]
+            rest = rest[:i] + rest[i + 2:]
+        print(bottles.create(" ".join(rest), win))
+    elif cmd == "run":
+        bottles.run(rest[0], rest[1], rest[2:])
+    elif cmd == "install":
+        print(json.dumps(bottles.install(rest[0], rest[1], rest[2:]), indent=2))
+    elif cmd == "winetricks":
+        return bottles.winetricks(rest[0], rest[1:])
+    elif cmd == "windows":
+        bottles.set_windows_version(rest[0], rest[1])
+    elif cmd == "dll":
+        bottles.set_dll_override(rest[0], rest[1], None if rest[2] == "remove" else rest[2])
+    elif cmd == "launcher":
+        print(json.dumps(bottles.make_launcher(rest[0], rest[1], rest[2] if len(rest) > 2 else None)))
+    elif cmd == "delete":
+        bottles.delete(rest[0])
+    else:
+        print("unknown command: %s" % cmd, file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Install Driftwood
+Comment=Install Driftwood on this computer
+Exec=sudo -E calamares
+Icon=driftwood-installer
+Terminal=false
+Categories=System;

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sleep
+Exec=driftwood-power sleep
+Icon=system-suspend
+Categories=X-Driftwood-Logo;
+NoDisplay=false
+Terminal=false

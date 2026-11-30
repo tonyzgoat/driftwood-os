@@ -1,0 +1,166 @@
+#!/bin/sh
+# Phase 3 — render and install all Driftwood artwork from its sources in
+# /usr/share/driftwood/theme-src (copied in by build.sh), then wire it up.
+set -e
+SRC=/usr/share/driftwood/theme-src
+VERSION="$(cat /usr/share/driftwood/VERSION)"
+cd "$SRC"
+
+# ---------------------------------------------------------------- logo + icons
+install -d /usr/share/driftwood/logo /usr/share/icons/hicolor/scalable/apps /usr/share/icons/hicolor/symbolic/apps
+cp logo/*.svg /usr/share/driftwood/logo/
+cp logo/driftwood-logo.svg      /usr/share/icons/hicolor/scalable/apps/driftwood-logo.svg
+cp logo/driftwood-logo.svg      /usr/share/icons/hicolor/scalable/apps/driftwood-installer.svg
+cp logo/driftwood-symbolic.svg  /usr/share/icons/hicolor/symbolic/apps/driftwood-logo-symbolic.svg
+cp icons/driftwood-apps.svg     /usr/share/icons/hicolor/scalable/apps/driftwood-apps.svg
+for s in 16 24 32 48 64 128 256; do
+  install -d /usr/share/icons/hicolor/${s}x${s}/apps
+  rsvg-convert -w $s -h $s logo/driftwood-logo.svg -o /usr/share/icons/hicolor/${s}x${s}/apps/driftwood-logo.png
+done
+gtk-update-icon-cache -f -q /usr/share/icons/hicolor || true
+
+python3 tools/recolor-icons.py /usr/share/icons/Papirus /usr/share/icons/Driftwood
+gtk-update-icon-cache -f -q /usr/share/icons/Driftwood || true
+
+# ---------------------------------------------------------------- wallpapers
+install -d /usr/share/backgrounds/driftwood
+for svg in wallpapers/*.svg; do
+  name="$(basename "$svg" .svg)"
+  rsvg-convert -w 2560 -h 1440 "$svg" -o "/usr/share/backgrounds/driftwood/$name.png"
+done
+# Point Xfce's stock default wallpaper at ours, so a monitor that Driftwood's
+# session script hasn't configured yet still shows Driftwood art.
+for f in /usr/share/backgrounds/xfce/xfce-shapes.svg /usr/share/backgrounds/xfce/xfce-verticals.png \
+         /usr/share/backgrounds/xfce/xfce-x.svg /usr/share/backgrounds/xfce/xfce-blue.jpg; do
+  [ -e "$f" ] || continue
+  dpkg-divert --quiet --local --rename --add "$f"
+  ln -sf /usr/share/backgrounds/driftwood/tideline.png "$f"
+done
+
+# ---------------------------------------------------------------- GTK + xfwm4
+for variant in light dark; do
+  if [ $variant = light ]; then T=Driftwood; else T=Driftwood-Dark; fi
+  D=/usr/share/themes/$T
+  install -d $D/gtk-3.0 $D/gtk-4.0 $D/xfwm4
+  cp gtk/common.css $D/gtk-3.0/common.css
+  cp gtk/colors-$variant.css $D/gtk-3.0/colors.css
+  if [ $variant = light ]; then ADW=gtk-contained.css; G4=gtk4.css; else ADW=gtk-contained-dark.css; G4=gtk4-dark.css; fi
+  cat > $D/gtk-3.0/gtk.css <<EOF
+/* Driftwood ($variant). GTK's built-in Adwaita is the base; see common.css. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/$ADW");
+@import url("colors.css");
+@import url("common.css");
+EOF
+  cp gtk/$G4 $D/gtk-4.0/gtk.css
+  python3 tools/gen-xfwm4.py $D/xfwm4 $variant
+  cat > $D/index.theme <<EOF
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=$T
+Comment=Driftwood OS theme ($variant)
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=$T
+MetacityTheme=$T
+IconTheme=Driftwood
+CursorTheme=Adwaita
+ButtonLayout=close,minimize,maximize:menu
+EOF
+done
+
+# ---------------------------------------------------------------- fonts
+cat > /etc/fonts/local.conf <<'EOF'
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<!-- Driftwood: Inter for the interface, JetBrains Mono for code (both OFL). -->
+<fontconfig>
+  <alias><family>sans-serif</family><prefer><family>Inter</family><family>Noto Sans</family><family>DejaVu Sans</family></prefer></alias>
+  <alias><family>monospace</family><prefer><family>JetBrains Mono</family><family>DejaVu Sans Mono</family></prefer></alias>
+  <alias><family>system-ui</family><prefer><family>Inter</family></prefer></alias>
+</fontconfig>
+EOF
+fc-cache -f >/dev/null 2>&1 || true
+
+# ---------------------------------------------------------------- Plymouth
+P=/usr/share/plymouth/themes/driftwood
+install -d $P
+cp plymouth/driftwood.plymouth plymouth/driftwood.script $P/
+rsvg-convert -w 128 -h 128 logo/driftwood-logo.svg -o $P/logo.png
+rsvg-convert -w 12 -h 12 plymouth/dot.svg -o $P/dot.png
+plymouth-set-default-theme driftwood
+
+# ---------------------------------------------------------------- LightDM
+install -d /etc/lightdm/lightdm.conf.d /usr/share/driftwood/greeter
+rsvg-convert -w 96 -h 96 logo/driftwood-logo.svg -o /usr/share/driftwood/greeter/avatar.png
+cat > /etc/lightdm/lightdm.conf.d/50-driftwood.conf <<'EOF'
+[Seat:*]
+greeter-session=lightdm-gtk-greeter
+user-session=xfce
+greeter-hide-users=false
+EOF
+cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'EOF'
+# Driftwood login screen
+[greeter]
+background=/usr/share/backgrounds/driftwood/nightwater.png
+user-background=false
+theme-name=Driftwood-Dark
+icon-theme-name=Driftwood
+font-name=Inter 11
+xft-antialias=true
+xft-hintstyle=hintslight
+xft-rgba=rgb
+indicators=~host;~spacer;~clock;~spacer;~layout;~a11y;~session;~power
+clock-format=%a %-d %b  %H:%M
+position=50%,center 45%,center
+default-user-image=/usr/share/driftwood/greeter/avatar.png
+round-user-image=true
+hide-user-image=false
+screensaver-timeout=60
+EOF
+
+# ---------------------------------------------------------------- GRUB (installed system)
+if [ -f /etc/default/grub ]; then
+  sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Driftwood"/' /etc/default/grub
+  sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"/' /etc/default/grub
+  sed -i 's/^#\?GRUB_TIMEOUT=.*/GRUB_TIMEOUT=3/' /etc/default/grub
+  grep -q '^GRUB_BACKGROUND' /etc/default/grub || \
+    echo 'GRUB_BACKGROUND="/usr/share/driftwood/grub-bg.png"' >> /etc/default/grub
+fi
+rsvg-convert -w 1024 -h 768 boot/grub-bg.svg -o /usr/share/driftwood/grub-bg.png
+
+# ---------------------------------------------------------------- global menu fallback
+if ! grep -qx 'xfce4-appmenu-plugin' /usr/share/driftwood/optional-installed 2>/dev/null; then
+  echo "theme: global menu plugin not available, using spacer + in-window menus"
+  python3 - <<'PY'
+import re
+p = "/etc/xdg/xfce4/panel/default.xml"
+s = open(p).read()
+# plugin-2's children are self-closing, so the first </property> closes it.
+s = re.sub(r'<property name="plugin-2" type="string" value="appmenu">.*?</property>',
+           '<property name="plugin-2" type="string" value="separator">\n      <property name="expand" type="bool" value="false"/>\n      <property name="style" type="uint" value="0"/>\n    </property>',
+           s, flags=re.S)
+open(p, "w").write(s)
+p = "/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+s = open(p).read()
+s = re.sub(r'\s*<property name="Modules"[^>]*/>', "", s)
+open(p, "w").write(s)
+PY
+fi
+
+# ---------------------------------------------------------------- tidy autostarts / menus
+hide() { [ -f "$1" ] && { grep -q '^Hidden=' "$1" || echo 'Hidden=true' >> "$1"; } || true; }
+hide /etc/xdg/autostart/org.gnome.Software.desktop      # gnome-software daemon: ~80 MB idle
+hide /etc/xdg/autostart/blueman.desktop                 # start Bluetooth applet on demand
+hide /etc/xdg/autostart/xdg-user-dirs.desktop           # driftwood-session runs it once
+hide /etc/xdg/autostart/print-applet.desktop
+nodisplay() { [ -f "$1" ] && { grep -q '^NoDisplay=' "$1" && sed -i 's/^NoDisplay=.*/NoDisplay=true/' "$1" || echo 'NoDisplay=true' >> "$1"; } || true; }
+nodisplay /usr/share/applications/install-debian.desktop
+nodisplay /usr/share/applications/calamares.desktop
+nodisplay /usr/share/applications/xfce4-appfinder.desktop
+nodisplay /usr/share/applications/xfce4-run.desktop
+nodisplay /usr/share/applications/xfce-settings-manager.desktop
+update-desktop-database -q /usr/share/applications || true
+
+printf 'Driftwood %s (Debian %s base)\n' "$VERSION" "$(cat /etc/debian_version)" > /etc/driftwood-release
+printf 'Driftwood %s \\n \\l\n\n' "$VERSION" > /etc/issue

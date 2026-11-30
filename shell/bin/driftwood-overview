@@ -1,0 +1,16 @@
+#!/bin/sh
+# Overview of all windows (Super+Tab). skippy-xd is preferred (light,
+# X11-native); xfdashboard is the fallback; with neither, the xfwm4 window
+# switcher is shown instead.
+if command -v skippy-xd >/dev/null 2>&1; then
+  # skippy-xd 0.7+ keeps a daemon; older versions are one-shot.
+  if skippy-xd --help 2>&1 | grep -q -- '--toggle'; then
+    pgrep -x skippy-xd >/dev/null || { skippy-xd --start-daemon >/dev/null 2>&1 & sleep 0.3; }
+    exec skippy-xd --toggle
+  fi
+  exec skippy-xd
+elif command -v xfdashboard >/dev/null 2>&1; then
+  exec xfdashboard --toggle
+else
+  exec xdotool key --clearmodifiers alt+Tab
+fi

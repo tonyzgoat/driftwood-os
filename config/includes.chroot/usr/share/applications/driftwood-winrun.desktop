@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Windows Program Runner
+Comment=Open Windows programs and installers with Wine
+Exec=driftwood-winrun %f
+Icon=wine
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msdos-program;application/vnd.microsoft.portable-executable;application/x-ms-ne-executable;application/x-msi;application/x-ole-storage;application/x-ms-shortcut;application/x-bat;application/x-wine-extension-msp;

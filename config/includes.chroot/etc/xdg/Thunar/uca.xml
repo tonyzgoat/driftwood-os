@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+  <icon>document-preview</icon>
+  <name>Quick Look</name>
+  <submenu></submenu>
+  <unique-id>driftwood-peek</unique-id>
+  <command>driftwood-peek %f</command>
+  <description>Preview this item (Space)</description>
+  <range>1-1</range>
+  <patterns>*</patterns>
+  <startup-notify/>
+  <directories/><audio-files/><image-files/><other-files/><text-files/><video-files/>
+</action>
+<action>
+  <icon>utilities-terminal</icon>
+  <name>Open Terminal Here</name>
+  <submenu></submenu>
+  <unique-id>driftwood-terminal</unique-id>
+  <command>xfce4-terminal --working-directory %f</command>
+  <description>Open a terminal in this folder</description>
+  <range></range>
+  <patterns>*</patterns>
+  <startup-notify/>
+  <directories/>
+</action>
+<action>
+  <icon>wine</icon>
+  <name>Open with Windows Apps…</name>
+  <submenu></submenu>
+  <unique-id>driftwood-winrun</unique-id>
+  <command>driftwood-winrun %f</command>
+  <description>Run or install this Windows program with Wine</description>
+  <range>1-1</range>
+  <patterns>*.exe;*.EXE;*.msi;*.MSI;*.bat;*.BAT;*.lnk</patterns>
+  <other-files/>
+</action>
+</actions>
