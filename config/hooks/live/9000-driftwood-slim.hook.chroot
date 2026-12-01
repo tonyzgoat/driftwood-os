@@ -31,7 +31,8 @@ EOF
 # apiece. Load them into the panel process instead. Trade-off: a crashing
 # plugin takes the panel down with it (the panel restarts itself).
 for f in /usr/share/xfce4/panel/plugins/*.desktop; do
-  grep -q '^X-XFCE-Module=' "$f" || continue           # only real .so plugins
+  grep -q '^X-XFCE-Exec=' "$f" && continue              # script plugins must stay external
+  grep -q 'X-XFCE-Module' "$f" || continue              # only real .so plugins
   if grep -q '^X-XFCE-Internal=' "$f"; then
     sed -i 's/^X-XFCE-Internal=.*/X-XFCE-Internal=true/' "$f"
   else
