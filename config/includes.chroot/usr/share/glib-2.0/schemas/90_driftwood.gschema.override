@@ -1,0 +1,10 @@
+# Driftwood defaults for GNOME/GTK components.
+#
+# The network applet's "Connection established" / "Disconnected" pop-ups:
+# off. The menu bar icon already shows the state, and a pop-up at every
+# login wakes the notification service (~23 MB) for nothing.
+[org.gnome.nm-applet]
+disable-connected-notifications=true
+disable-disconnected-notifications=true
+disable-vpn-notifications=true
+suppress-wireless-networks-available=true

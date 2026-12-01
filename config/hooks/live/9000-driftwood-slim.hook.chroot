@@ -87,6 +87,9 @@ if grep -rqs 'xfce4-notifyd' /usr/share/dbus-1/services/; then
   echo "slim: xfce4-notifyd now starts on demand"
 fi
 
+# Apply 90_driftwood.gschema.override (quiet network applet).
+glib-compile-schemas /usr/share/glib-2.0/schemas || echo "slim: WARNING schema override rejected"
+
 # Caches and logs
 apt-get -y autoremove --purge || true
 apt-get clean
