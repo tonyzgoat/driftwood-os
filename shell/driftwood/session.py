@@ -39,6 +39,12 @@ def live_desktop():
     desk = subprocess.run(["xdg-user-dir", "DESKTOP"], stdout=subprocess.PIPE, text=True).stdout.strip() \
         or os.path.join(HOME, "Desktop")
     os.makedirs(desk, exist_ok=True)
+    # Debian's own installer icon, if anything put it there: ours replaces it.
+    for stray in ("install-debian.desktop", "calamares.desktop"):
+        try:
+            os.remove(os.path.join(desk, stray))
+        except OSError:
+            pass
     src = "/usr/share/applications/driftwood-install.desktop"
     dst = os.path.join(desk, "driftwood-install.desktop")
     if os.path.exists(src) and not os.path.exists(dst):

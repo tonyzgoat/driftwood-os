@@ -67,9 +67,12 @@ headerbar button.titlebutton {
   color: transparent;
   -gtk-icon-shadow: none;
 }
+/* Red / amber / green, glyphs shown on hover; grey when the window is in
+ * the background. */
 headerbar button.titlebutton.close { background-color: @dw_close; }
-headerbar button.titlebutton:hover { color: alpha(#000000, 0.6); }
-headerbar button.titlebutton.close:hover { background-color: shade(@dw_close, 1.08); }
+headerbar button.titlebutton.minimize { background-color: @dw_min; }
+headerbar button.titlebutton.maximize { background-color: @dw_max; }
+headerbar button.titlebutton:hover { color: alpha(#000000, 0.55); }
 headerbar:backdrop button.titlebutton { background-color: @dw_btn_backdrop; }
 
 /* ---------- buttons ---------- */
@@ -211,11 +214,11 @@ modelbutton:hover { background-color: alpha(@dw_accent, 0.15); }
 
 tooltip, tooltip.background {
   background-color: alpha(@dw_tooltip, 0.96);
-  color: #F6F1EA;
+  color: #F6F6F8;
   border-radius: 8px;
   border: none;
 }
-tooltip * { color: #F6F1EA; }
+tooltip * { color: #F6F6F8; }
 
 /* ---------- sidebars (Thunar, file choosers, settings) ---------- */
 .sidebar, placessidebar, placessidebar list, stacksidebar,
@@ -242,11 +245,15 @@ frame > border, .frame { border-color: @dw_border; border-radius: 8px; }
 /* ---------- Xfce: panels (menu bar + dock) ---------- */
 .xfce4-panel {
   font-weight: 500;
+  color: @dw_fg;
 }
-.xfce4-panel button { border: none; background-color: transparent; box-shadow: none; border-radius: 6px; padding: 0 6px; }
+.xfce4-panel button { border: none; background-color: transparent; box-shadow: none; border-radius: 5px; padding: 0 7px; }
 .xfce4-panel button:hover { background-color: alpha(@dw_fg, 0.10); }
 .xfce4-panel button:checked { background-color: alpha(@dw_fg, 0.16); }
-
+/* Menu bar: the first item after the logo is the app name, in bold. */
+#XfcePanelWindow menubar > menuitem:first-child label { font-weight: 700; }
+#XfcePanelWindow menubar > menuitem { padding: 0 8px; border-radius: 5px; }
+#XfcePanelWindow menubar > menuitem:hover { background-color: alpha(@dw_fg, 0.12); }
 /* ---------- Xfce: notifications ---------- */
 #XfceNotifyWindow {
   background-color: alpha(@dw_popover, 0.97);

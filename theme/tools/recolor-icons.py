@@ -5,7 +5,7 @@ recoloured to Driftwood's palette, inheriting everything else from Papirus.
     recolor-icons.py /usr/share/icons/Papirus /usr/share/icons/Driftwood
 
 Recolouring is a hue shift: every saturated colour in a folder icon is moved
-to Driftwood's teal hue, keeping its lightness, so Papirus's shading survives.
+to a light sky blue, keeping its lightness, so Papirus's shading survives.
 Output icons are derived from Papirus and stay under GPL-3.0.
 """
 import colorsys
@@ -15,8 +15,8 @@ import os
 import re
 import sys
 
-TARGET_HUE = 176 / 360.0      # Driftwood "Tide" teal
-TARGET_SAT = 0.52
+TARGET_HUE = 205 / 360.0      # light sky blue folders
+TARGET_SAT = 0.78
 HEX = re.compile(r"#([0-9a-fA-F]{6})\b")
 
 

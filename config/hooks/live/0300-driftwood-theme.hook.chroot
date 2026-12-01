@@ -34,7 +34,7 @@ for f in /usr/share/backgrounds/xfce/xfce-shapes.svg /usr/share/backgrounds/xfce
          /usr/share/backgrounds/xfce/xfce-x.svg /usr/share/backgrounds/xfce/xfce-blue.jpg; do
   [ -e "$f" ] || continue
   dpkg-divert --quiet --local --rename --add "$f"
-  ln -sf /usr/share/backgrounds/driftwood/tideline.png "$f"
+  ln -sf /usr/share/backgrounds/driftwood/bloom.png "$f"
 done
 
 # ---------------------------------------------------------------- GTK + xfwm4
@@ -102,7 +102,7 @@ EOF
 cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'EOF'
 # Driftwood login screen
 [greeter]
-background=/usr/share/backgrounds/driftwood/nightwater.png
+background=/usr/share/backgrounds/driftwood/bloom-night.png
 user-background=false
 theme-name=Driftwood-Dark
 icon-theme-name=Driftwood
@@ -154,6 +154,14 @@ hide /etc/xdg/autostart/org.gnome.Software.desktop      # gnome-software daemon:
 hide /etc/xdg/autostart/blueman.desktop                 # start Bluetooth applet on demand
 hide /etc/xdg/autostart/xdg-user-dirs.desktop           # driftwood-session runs it once
 hide /etc/xdg/autostart/print-applet.desktop
+hide /etc/xdg/autostart/calamares-desktop-icon.desktop  # Debian's "Install Debian" icon; we ship our own
+
+# Panel launchers look for their items in xfce4/panel/launcher-<id>/ under
+# the XDG config dirs; without them the dock shows a placeholder rocket.
+for pair in 4:driftwood-find 20:driftwood-apps 23:driftwood-trash; do
+  id=${pair%%:*}; app=${pair#*:}
+  install -D -m 0644 /usr/share/applications/$app.desktop /etc/xdg/xfce4/panel/launcher-$id/$app.desktop
+done
 nodisplay() { [ -f "$1" ] && { grep -q '^NoDisplay=' "$1" && sed -i 's/^NoDisplay=.*/NoDisplay=true/' "$1" || echo 'NoDisplay=true' >> "$1"; } || true; }
 nodisplay /usr/share/applications/install-debian.desktop
 nodisplay /usr/share/applications/calamares.desktop

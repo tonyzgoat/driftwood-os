@@ -18,8 +18,9 @@ HOME = os.path.expanduser("~")
 XDG_CONFIG = os.environ.get("XDG_CONFIG_HOME", os.path.join(HOME, ".config"))
 
 PANEL_RGBA = {
-    "light": {"panel-1": (0.957, 0.937, 0.910, 0.86), "panel-2": (0.980, 0.965, 0.945, 0.72)},
-    "dark":  {"panel-1": (0.133, 0.153, 0.169, 0.88), "panel-2": (0.165, 0.188, 0.208, 0.74)},
+    # Frosted menu bar and a glassier dock; picom adds blur on capable GPUs.
+    "light": {"panel-1": (1.0, 1.0, 1.0, 0.72), "panel-2": (1.0, 1.0, 1.0, 0.42)},
+    "dark":  {"panel-1": (0.11, 0.11, 0.12, 0.70), "panel-2": (0.16, 0.16, 0.17, 0.50)},
 }
 
 
@@ -48,7 +49,7 @@ def xfconf_array(channel, prop, values, kind="double"):
 
 
 def accent_hex(key):
-    return config.ACCENTS.get(key, config.ACCENTS["tide"])[1]
+    return config.ACCENTS.get(key, config.ACCENTS["blue"])[1]
 
 
 def _shade(hexcol, factor):
@@ -87,7 +88,7 @@ def write_gtk_overrides(mode, accent):
 def wallpaper_path(settings):
     name = settings.get("wallpaper", "auto")
     if name == "auto":
-        name = "nightwater" if settings.get("mode") == "dark" else "tideline"
+        name = "bloom-night" if settings.get("mode") == "dark" else "bloom"
     if os.path.isabs(name):
         return name
     return os.path.join(WALLPAPER_DIR, name + ".png")
@@ -115,7 +116,7 @@ def set_wallpaper(path):
 
 
 def set_dock(settings):
-    xfconf("xfce4-panel", "/panels/panel-2/autohide-behavior", 1 if settings.get("dock_autohide", True) else 0, "uint")
+    xfconf("xfce4-panel", "/panels/panel-2/autohide-behavior", 1 if settings.get("dock_autohide", False) else 0, "uint")
     size = int(settings.get("dock_size", 56))
     xfconf("xfce4-panel", "/panels/panel-2/size", size, "uint")
     xfconf("xfce4-panel", "/panels/panel-2/icon-size", max(24, size - 12), "uint")
@@ -138,16 +139,31 @@ def apply_effects(settings):
     run("pkill", "-x", "picom")
     if settings.get("reduce_effects"):
         return
-    conf = os.path.join(DATA_DIR, "picom.conf")
+    # Frosted-glass blur needs real GPU acceleration; without it (VMs, very
+    # old or unsupported GPUs) picom stays on the cheap xrender path with
+    # plain translucency.
+    name = "picom-blur.conf" if has_gpu_accel() else "picom.conf"
+    conf = os.path.join(DATA_DIR, name)
     subprocess.Popen(["picom", "--config", conf], stdout=subprocess.DEVNULL,
                      stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+GPU_DRIVERS = ("i915", "amdgpu", "radeon", "nouveau")
+
+
+def has_gpu_accel():
+    """True when a render node is driven by a real 3D-capable GPU driver."""
+    for node in glob.glob("/sys/class/drm/renderD*/device/driver"):
+        if os.path.basename(os.path.realpath(node)) in GPU_DRIVERS:
+            return True
+    return False
 
 
 def apply_appearance(settings=None, restart_panel=False):
     s = settings or config.load()
     mode = "dark" if s.get("mode") == "dark" else "light"
     theme = "Driftwood-Dark" if mode == "dark" else "Driftwood"
-    write_gtk_overrides(mode, s.get("accent", "tide"))
+    write_gtk_overrides(mode, s.get("accent", "blue"))
     xfconf("xsettings", "/Net/ThemeName", theme)
     xfconf("xfwm4", "/general/theme", theme)
     run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme",
@@ -156,7 +172,7 @@ def apply_appearance(settings=None, restart_panel=False):
     for panel, rgba in PANEL_RGBA[mode].items():
         xfconf("xfce4-panel", "/panels/%s/background-style" % panel, 1, "uint")
         xfconf_array("xfce4-panel", "/panels/%s/background-rgba" % panel, rgba)
-    set_docklike_colour(s.get("accent", "tide"))
+    # The dock's running-app dots stay neutral grey whatever the accent.
     set_wallpaper(wallpaper_path(s))
     if restart_panel:
         subprocess.Popen(["xfce4-panel", "-r"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -169,10 +185,17 @@ def wallpapers():
 
 
 def copy_default_panel_rc():
-    """Make sure the per-user docklike rc exists so colour changes stick."""
+    """Copy the default docklike rc and launcher items into the user's panel
+    config, so later changes stick and no launcher falls back to a
+    placeholder icon."""
     dst = os.path.join(XDG_CONFIG, "xfce4", "panel")
     os.makedirs(dst, exist_ok=True)
     for rc in glob.glob("/etc/xdg/xfce4/panel/docklike-*.rc"):
         target = os.path.join(dst, os.path.basename(rc))
         if not os.path.exists(target):
             shutil.copyfile(rc, target)
+    for item in glob.glob("/etc/xdg/xfce4/panel/launcher-*/*.desktop"):
+        target = os.path.join(dst, os.path.basename(os.path.dirname(item)), os.path.basename(item))
+        if not os.path.exists(target):
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copyfile(item, target)

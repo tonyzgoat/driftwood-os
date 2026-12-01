@@ -7,17 +7,18 @@ PATH = os.path.join(CONFIG_DIR, "settings.json")
 
 DEFAULTS = {
     "mode": "light",            # light | dark
-    "accent": "tide",
-    "wallpaper": "auto",        # auto = tideline (light) / nightwater (dark)
+    "accent": "blue",
+    "wallpaper": "auto",        # auto = bloom (light) / bloom-night (dark)
     "reduce_effects": False,
     "mac_shortcuts": False,     # Super+C/V/... mapped to Ctrl+C/V/... via keyd
     "dock_magnify": False,
-    "dock_autohide": True,
+    "dock_autohide": False,
     "dock_size": 56,
     "first_run_done": False,
 }
 
 ACCENTS = {
+    "blue":  ("Blue",  "#1E7CF2"),
     "tide":  ("Tide",  "#2F8F8A"),
     "coral": ("Coral", "#D9674F"),
     "kelp":  ("Kelp",  "#5E9A4A"),

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- "Bloom Night" — Driftwood default dark wallpaper, the night version of
+     "Bloom". Original, CC BY-SA 4.0. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1433"/>
+      <stop offset="0.5" stop-color="#1A1650"/>
+      <stop offset="1" stop-color="#2E1748"/>
+    </linearGradient>
+    <linearGradient id="r1" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#1B1470"/>
+      <stop offset="0.5" stop-color="#3D1F82"/>
+      <stop offset="1" stop-color="#6A2378"/>
+    </linearGradient>
+    <linearGradient id="r2" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#5E1647"/>
+      <stop offset="0.5" stop-color="#8E2350"/>
+      <stop offset="1" stop-color="#A9454A"/>
+    </linearGradient>
+    <linearGradient id="r3" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#7E2234"/>
+      <stop offset="0.55" stop-color="#A54A33"/>
+      <stop offset="1" stop-color="#B9733A"/>
+    </linearGradient>
+    <linearGradient id="r4" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#A25B2B"/>
+      <stop offset="1" stop-color="#C08A3E"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <path d="M0 760 C340 700 620 520 960 430 S1600 300 1920 120 V1080 H0Z" fill="url(#r1)"/>
+  <path d="M0 860 C380 820 700 640 1040 560 S1640 430 1920 300 V1080 H0Z" fill="url(#r2)"/>
+  <path d="M0 860 C380 820 700 640 1040 560 S1640 430 1920 300 V350 C1640 480 1320 560 1040 620 S380 870 0 910Z" fill="url(#shine)"/>
+  <path d="M0 960 C420 930 760 780 1110 700 S1700 600 1920 520 V1080 H0Z" fill="url(#r3)"/>
+  <path d="M260 1080 C620 1000 980 900 1320 850 S1800 800 1920 760 V1080Z" fill="url(#r4)"/>
+</svg>

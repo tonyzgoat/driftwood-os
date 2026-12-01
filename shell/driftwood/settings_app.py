@@ -263,7 +263,7 @@ class SettingsWindow(Gtk.ApplicationWindow):
     # ---------------------------------------------------------------- Dock
     def panel_dock(self):
         s, v = page()
-        hide = Gtk.Switch(active=self.settings.get("dock_autohide", True))
+        hide = Gtk.Switch(active=self.settings.get("dock_autohide", False))
         hide.connect("notify::active", lambda w, _p: (self.save(dock_autohide=w.get_active()),
                                                       appearance.set_dock(self.settings)))
         v.pack_start(row("Hide the dock when a window covers it", hide), False, False, 0)

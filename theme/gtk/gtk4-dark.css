@@ -1,14 +1,14 @@
 /* Driftwood dark palette for GTK4 / libadwaita. GPL-3.0-or-later. */
-@define-color accent_bg_color #3FA39C;
-@define-color accent_color #6CC3BB;
+@define-color accent_bg_color #2D8CFF;
+@define-color accent_color #5AA6FF;
 @define-color accent_fg_color #ffffff;
-@define-color destructive_bg_color #E0715A;
-@define-color window_bg_color #22272B;
-@define-color view_bg_color #1B1F22;
-@define-color headerbar_bg_color #2A3035;
-@define-color sidebar_bg_color #262B30;
-@define-color card_bg_color #2A3035;
-@define-color popover_bg_color #2A3035;
-@define-color dialog_bg_color #22272B;
-@define-color window_fg_color #ECE7DF;
-@define-color view_fg_color #ECE7DF;
+@define-color destructive_bg_color #FF5F57;
+@define-color window_bg_color #2B2B2D;
+@define-color view_bg_color #1E1E20;
+@define-color headerbar_bg_color #333335;
+@define-color sidebar_bg_color #29282C;
+@define-color card_bg_color #323234;
+@define-color popover_bg_color #323234;
+@define-color dialog_bg_color #2B2B2D;
+@define-color window_fg_color #F2F2F5;
+@define-color view_fg_color #F2F2F5;
