@@ -126,7 +126,7 @@ jobs:
       - name: Install test (BIOS + UEFI)
         if: always()
         timeout-minutes: 60
-        run: bash tests/install-test.sh out/*.iso both 2>&1 | tee tests/results/install-summary.txt
+        run: set -o pipefail; bash tests/install-test.sh out/*.iso both 2>&1 | tee tests/results/install-summary.txt
 
       - name: Benchmarks
         if: always()

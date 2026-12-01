@@ -77,7 +77,9 @@ def stats(path):
 
 
 def looks_like_desktop(s):
-    not_blank = s["colours"] > 60 and s["variance"] > 150
+    # Mean > 50: the wallpaper has been drawn, not just the bar on black
+    # (a frame seen mid-startup that should not count as "desktop up").
+    not_blank = s["colours"] > 60 and s["variance"] > 150 and s["mean"] > 50
     # A light bar across the top that is mostly one colour.
     menubar = s["menubar_bg"] > 180 and s["menubar_bg_share"] > 0.75
     return not_blank and menubar
