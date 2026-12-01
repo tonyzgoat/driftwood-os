@@ -1,24 +1,27 @@
 # Known issues — 0.1.0
 
-## Not yet verified (highest priority)
+## Open issues
 
-- **The ISO has never been built or booted.** 0.1.0 was written on a
-  Windows host with no Linux, WSL, Docker or QEMU available. Every phase's
-  code is in place, but none of the phase tests (section 10) have run. Expect
-  the first `./build.sh` to surface package-name or hook problems. Fix them,
-  then run `tests/boot-test.sh`, `tests/install-test.sh` and
-  `tests/measure.sh` in that order.
-- Things most likely to need adjustment on the first build:
-  - availability of optional packages in trixie (`xfce4-appmenu-plugin`,
-    `skippy-xd`, `keyd`). The build tolerates their absence, and the
-    fallbacks are documented in `decisions.md`;
-  - the format of `calamares-settings-debian`'s `settings.conf`, which the
-    `0600` hook edits (the hook refuses to guess and fails loudly);
-  - the live-build template text that `bootmenu.py` rewrites (if it doesn't
-    match, it prints a warning and leaves the stock menu, so the ISO still
-    boots);
-  - wine-mono/gecko version detection in `0200-wine` (if it fails, Wine
-    offers to download them on first use instead).
+- **Idle RAM is 577 MB, not the < 350 MB target** (see `benchmarks.md` for
+  the breakdown). 1 GB machines work, but with little headroom for a browser.
+- **Live boot to desktop takes about 20 s of uptime** (30–35 s from power-on
+  including firmware and the boot menu). The installed system makes the
+  20 s target, just.
+- **Installed footprint is 5.3 GB**, under the 6 GB target but with little
+  room to spare.
+- **xfwm4 logs repeated `g_hash_table_lookup` GLib-CRITICAL warnings** to
+  `~/.xsession-errors`. They have no visible effect. The cause is probably
+  something the generated xfwm4 theme leaves out.
+
+## Not yet verified
+
+- Booted and tested only in QEMU (CI). Not yet tried on real old hardware,
+  with `-cpu qemu64` (no AVX), or at 768 MB.
+- The **Calamares GUI** install hasn't been run end to end. The automated
+  test uses a scripted install that does the same steps, and it passes on
+  BIOS and UEFI.
+- **Windows apps:** nothing has been rated yet (`windows-compat.md`).
+  `tests/winapps-test.sh` needs to run on real hardware.
 
 ## Limitations by design
 
@@ -32,6 +35,5 @@
   every app. Super+C sends Ctrl+C, which in a terminal means "interrupt".
 - **3D in virtual machines** is software-rendered. Expect Windows games
   to be slow or not start without GPU passthrough.
-- The **Calamares GUI** isn't covered by the automated install test. That
-  test uses a scripted install with the same steps. See `testing.md` for the
-  manual checklist.
+- Panel plugins are loaded into the panel process to save RAM. If one
+  crashes, the whole panel restarts with it.
