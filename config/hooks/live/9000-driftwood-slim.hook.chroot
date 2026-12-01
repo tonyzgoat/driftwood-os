@@ -38,11 +38,54 @@ for f in /usr/share/xfce4/panel/plugins/*.desktop; do
     sed -i '/^\[Xfce Panel\]/a X-XFCE-Internal=true' "$f"
   fi
 done
-# Thunar's background daemon (~20 MB) only makes the first window open a bit
-# faster; Thunar starts fine without it.
+# Thunar's background daemon (~23 MB) only makes the first window open a bit
+# faster; Thunar starts fine without it. Xfce starts it from the failsafe
+# session list (not autostart), so take it out of that list.
 for f in /etc/xdg/autostart/thunar.desktop /etc/xdg/autostart/Thunar.desktop; do
   [ -f "$f" ] && { grep -q '^Hidden=' "$f" || echo 'Hidden=true' >> "$f"; }
 done
+python3 - <<'PY'
+import xml.etree.ElementTree as ET
+p = "/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-session.xml"
+try:
+    tree = ET.parse(p)
+except (OSError, ET.ParseError) as e:
+    print("slim: no session file to edit:", e); raise SystemExit
+for sess in tree.getroot().iter("property"):
+    if sess.get("name") != "Failsafe":
+        continue
+    props = {c.get("name"): c for c in sess}
+    count = int(props["Count"].get("value"))
+    keep = []
+    for i in range(count):
+        cmd = props.get("Client%d_Command" % i)
+        vals = [v.get("value") for v in cmd] if cmd is not None else []
+        group = [props[k] for k in props if k.startswith("Client%d_" % i)]
+        for el in group:
+            sess.remove(el)
+        if vals and vals[0] in ("Thunar", "thunar"):
+            print("slim: dropped", " ".join(vals), "from the failsafe session")
+            continue
+        keep.append(group)
+    for n, group in enumerate(keep):
+        for el in group:
+            old = el.get("name").split("_", 1)[1]
+            el.set("name", "Client%d_%s" % (n, old))
+            sess.append(el)
+    props["Count"].set("value", str(len(keep)))
+tree.write(p, encoding="UTF-8", xml_declaration=True)
+PY
+# Backup reminder daemon (~10 MB): Déjà Dup still works when opened.
+for f in /etc/xdg/autostart/org.gnome.DejaDup.Monitor.desktop /etc/xdg/autostart/deja-dup-monitor.desktop; do
+  [ -f "$f" ] && { grep -q '^Hidden=' "$f" || echo 'Hidden=true' >> "$f"; }
+done
+# Notification daemon (~23 MB): don't start it at login when D-Bus can start
+# it on the first notification instead.
+if grep -rqs 'xfce4-notifyd' /usr/share/dbus-1/services/; then
+  f=/etc/xdg/autostart/xfce4-notifyd.desktop
+  [ -f "$f" ] && { grep -q '^Hidden=' "$f" || echo 'Hidden=true' >> "$f"; }
+  echo "slim: xfce4-notifyd now starts on demand"
+fi
 
 # Caches and logs
 apt-get -y autoremove --purge || true

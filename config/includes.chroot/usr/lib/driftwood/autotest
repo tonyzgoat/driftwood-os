@@ -49,6 +49,7 @@ measure() {
   done
   grep -h 'autologin' /etc/lightdm/lightdm.conf /etc/lightdm/lightdm.conf.d/*.conf 2>/dev/null | while read -r line; do say "conf $line"; done
   ls /usr/share/xsessions/ 2>/dev/null | while read -r line; do say "xsession $line"; done
+  ps -o rss=,args= -C wrapper-2.0 2>/dev/null | while read -r rss args; do say "rss-wrapper $rss ${args##*/}"; done
   ps -eo rss=,comm= --sort=-rss | head -n 25 | while read -r rss comm; do say "rss $rss $comm"; done
   # One line with the headline numbers, easy to grep.
   say "SUMMARY $(free -m | awk '/^Mem:/{print "used_mb="$3" total_mb="$2}') session_up_s=$SESSION_UP rootfs_used=$(df -BM --output=used / | tail -n1 | tr -d ' ')"

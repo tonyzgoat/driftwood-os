@@ -26,7 +26,9 @@ gtk-update-icon-cache -f -q /usr/share/icons/Driftwood || true
 install -d /usr/share/backgrounds/driftwood
 for svg in wallpapers/*.svg; do
   name="$(basename "$svg" .svg)"
-  rsvg-convert -w 2560 -h 1440 "$svg" -o "/usr/share/backgrounds/driftwood/$name.png"
+  # 1920x1080: the desktop keeps the decoded wallpaper in RAM, and old PCs
+  # rarely have bigger screens. The art is soft gradients, so it scales well.
+  rsvg-convert -w 1920 -h 1080 "$svg" -o "/usr/share/backgrounds/driftwood/$name.png"
 done
 # Point Xfce's stock default wallpaper at ours, so a monitor that Driftwood's
 # session script hasn't configured yet still shows Driftwood art.
