@@ -20,13 +20,20 @@ LOG="$RES/measure.log"; : > "$LOG"
 qemu-system-x86_64 "${ACCEL[@]}" -machine q35 -m 1024 -smp 1 -cdrom "$ISO" \
   -kernel "$WORK/boot/vmlinuz" -initrd "$WORK/boot/initrd.img" \
   -append "$LIVE_APPEND driftwood.autotest=measure" \
-  -vga std -display none -nic user,model=virtio-net-pci -serial "file:$LOG" &
+  -vga std -display none -nic user,model=virtio-net-pci -serial "file:$LOG" \
+  -qmp "unix:$WORK/qmp.sock,server,nowait" &
 PID=$!
-if wait_serial "$LOG" "DRIFTWOOD-TEST: measure-done" 600; then
-  echo "ISO size: $(du -h "$ISO" | cut -f1) ($(stat -c %s "$ISO") bytes)"
-  grep "DRIFTWOOD-TEST:" "$LOG" | sed 's/.*DRIFTWOOD-TEST: //'
-  echo "accel: ${ACCEL[*]}"
-else
-  echo "measurement timed out — see $LOG"
-fi
+ok=0
+wait_serial "$LOG" "DRIFTWOOD-TEST: measure-done" 600 || ok=1
+# What was on screen at the end (the session the numbers describe).
+timeout 25 python3 "$HERE/lib/qmp.py" "$WORK/qmp.sock" screendump "{\"filename\": \"$WORK/m.ppm\"}" >/dev/null 2>&1 && {
+  cp "$WORK/m.ppm" "$RES/measure-screen.ppm"
+  command -v pnmtopng >/dev/null && pnmtopng "$WORK/m.ppm" > "$RES/measure-screen.png" 2>/dev/null
+  echo "screen: $(python3 "$HERE/lib/screen.py" "$WORK/m.ppm")"
+}
+echo "ISO size: $(du -h "$ISO" | cut -f1) ($(stat -c %s "$ISO") bytes)"
+echo "accel: ${ACCEL[*]}"
+[ $ok -eq 0 ] || echo "measurement timed out — partial output below"
+# Serial output carries terminal escape codes; strip them so the report is readable.
+grep -a "DRIFTWOOD-TEST:" "$LOG" | sed 's/.*DRIFTWOOD-TEST: //' | sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' | tr -d '\r' | tr -cd '[:print:]\n'
 kill $PID 2>/dev/null; wait $PID 2>/dev/null

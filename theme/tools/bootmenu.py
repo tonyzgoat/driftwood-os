@@ -14,6 +14,7 @@ import shutil
 import sys
 
 NAME = "Driftwood"
+TIMEOUT_S = 5
 EXTRA = [
     ("{n} (safe graphics)", "nomodeset driftwood.safegfx=1"),
     ("{n} with non-free firmware (Wi-Fi, GPUs)", "module=nonfree driftwood.nonfree=1"),
@@ -75,11 +76,31 @@ def patch_grub_theme(grubdir):
     for theme in glob.glob(os.path.join(grubdir, "**", "theme.txt"), recursive=True):
         open(theme, "w", encoding="utf-8").write(GRUB_THEME)
         print("bootmenu: wrote", theme)
-    cfg = os.path.join(grubdir, "config.cfg")
-    if os.path.exists(cfg):
+    # live-build's menus wait forever by default. Boot the first entry after
+    # a short countdown, so unattended boots (VMs, tests, kiosks) work.
+    for name in ("config.cfg", "grub.cfg"):
+        cfg = os.path.join(grubdir, name)
+        if not os.path.exists(cfg):
+            continue
         txt = open(cfg, encoding="utf-8").read()
-        txt = re.sub(r"(?m)^set\s+timeout=.*$", "set timeout=8", txt)
+        txt = re.sub(r"(?m)^\s*set\s+timeout=.*$", "set timeout=%d" % TIMEOUT_S, txt)
+        if name == "grub.cfg":
+            txt = txt.rstrip("\n") + "\n\n# Driftwood: auto-boot the first entry\nset default=0\nset timeout=%d\n" % TIMEOUT_S
         open(cfg, "w", encoding="utf-8").write(txt)
+        print("bootmenu: timeout %ds in %s" % (TIMEOUT_S, cfg))
+
+
+def patch_isolinux_timeout(d):
+    """syslinux counts in tenths of a second; 0 means wait forever."""
+    for p in glob.glob(os.path.join(d, "*.cfg")):
+        txt = open(p, encoding="utf-8").read()
+        new = re.sub(r"(?mi)^\s*timeout\s+\d+\s*$", "timeout %d" % (TIMEOUT_S * 10), txt)
+        new = re.sub(r"(?mi)^\s*prompt\s+\d+\s*$", "prompt 0", new)
+        if os.path.basename(p) == "isolinux.cfg" and not re.search(r"(?mi)^\s*timeout\s", new):
+            new = new.rstrip("\n") + "\ntimeout %d\n" % (TIMEOUT_S * 10)
+        if new != txt:
+            open(p, "w", encoding="utf-8").write(new)
+            print("bootmenu: timeout in", p)
 
 
 def patch_isolinux(path):
@@ -91,6 +112,8 @@ def patch_isolinux(path):
         return
     first = live[0]
     body = re.sub(r"(?m)^(\s*menu label\s+).*$", r"\1^Try or install " + NAME, first.group(2), count=1)
+    if not re.search(r"(?mi)^\s*menu default\s*$", body):
+        body = "\tmenu default\n" + body
     out = "label %s\n%s" % (first.group(1), body)
     for i, (label, args) in enumerate(EXTRA):
         b = re.sub(r"(?m)^(\s*menu label\s+).*$", lambda mm: mm.group(1) + label.format(n=NAME), first.group(2), count=1)
@@ -113,6 +136,8 @@ def main():
     for d in ("isolinux", "syslinux"):
         for p in glob.glob(os.path.join(root, d, "live*.cfg")):
             patch_isolinux(p)
+        if os.path.isdir(os.path.join(root, d)):
+            patch_isolinux_timeout(os.path.join(root, d))
         splash = os.path.join(root, d, "splash.png")
         if os.path.exists(splash) and os.path.exists(os.path.join(art, "splash.png")):
             shutil.copyfile(os.path.join(art, "splash.png"), splash)

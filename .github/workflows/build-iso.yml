@@ -137,11 +137,15 @@ jobs:
         if: always()
         run: |
           mkdir -p tests/results
-          enc() { sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'; }
-          [ -f tests/results/summary.txt ] && echo "::notice title=boot-test::$(enc < tests/results/summary.txt)"
-          [ -f tests/results/install-summary.txt ] && echo "::notice title=install-test::$(tail -n 30 tests/results/install-summary.txt | enc)"
-          [ -f tests/results/measure-summary.txt ] && echo "::notice title=benchmarks::$(tail -n 45 tests/results/measure-summary.txt | enc)"
-          for f in tests/results/*.log; do [ -f "$f" ] && echo "::notice title=$(basename "$f") (tail)::$(tail -n 25 "$f" | tr -d '\r' | enc)"; done
+          # Strip terminal escapes/control chars, then encode newlines for annotations.
+          enc() { sed 's/\x1b\[[0-9;?=]*[A-Za-z]//g; s/\x1b[()][A-Z0-9]//g' | tr -d '\r' | tr -cd '[:print:]\n' \
+                  | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'; }
+          R=tests/results
+          [ -f $R/summary.txt ] && echo "::notice title=boot-test::$(enc < $R/summary.txt)"
+          [ -f $R/install-summary.txt ] && echo "::notice title=install-test::$(tail -n 30 $R/install-summary.txt | enc)"
+          [ -f $R/measure-summary.txt ] && echo "::notice title=benchmarks::$(grep -aE '^(screen|ISO|accel|measurement|SUMMARY|free-m|swap-m|systemd-analyze|graphical|rootfs|proc |session|failed-unit|conf |xsession)' $R/measure-summary.txt | head -n 60 | enc)"
+          [ -f $R/measure-summary.txt ] && echo "::notice title=session logs::$(grep -aE '^(lightdm |log )' $R/measure-summary.txt | tail -n 50 | enc)"
+          for f in $R/install-*.log $R/installed-boot-*.log; do [ -f "$f" ] && echo "::notice title=$(basename "$f") (tail)::$(grep -a 'DRIFTWOOD-TEST\|rror\|ailed' "$f" | tail -n 25 | enc)"; done
           ls -la tests/results || true
 
       - name: Upload test results

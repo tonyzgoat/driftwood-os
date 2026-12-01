@@ -14,11 +14,14 @@ measure() {
   # Wait for an X11 session of a real user (up to 5 min).
   for _ in $(seq 1 60); do
     loginctl list-sessions --no-legend 2>/dev/null | while read -r sid _ user _; do
-      [ "$(loginctl show-session "$sid" -p Type --value)" = x11 ] && echo "$user"
+      # A real user's X11 session (class "user"), not the login greeter's.
+      [ "$(loginctl show-session "$sid" -p Type --value)" = x11 ] && \
+        [ "$(loginctl show-session "$sid" -p Class --value)" = user ] && echo "$user"
     done | grep -q . && break
     sleep 5
   done
-  say "session-up $(cut -d' ' -f1 /proc/uptime)"
+  SESSION_UP="$(cut -d' ' -f1 /proc/uptime)"
+  say "session-up $SESSION_UP"
   sleep "${SETTLE:-90}"
   sync; echo 3 > /proc/sys/vm/drop_caches
   sleep 5
@@ -29,12 +32,30 @@ measure() {
   say "systemd-analyze $(systemd-analyze 2>/dev/null | head -n1)"
   say "graphical-target $(systemd-analyze 2>/dev/null | sed -n 's/.*graphical.target reached after \(.*\) in userspace.*/\1/p')"
   say "rootfs-used $(df -BM --output=used / | tail -n1 | tr -d ' ')"
+  # Is the Driftwood desktop actually running (not just the X server)?
+  for p in xfce4-session xfwm4 xfce4-panel xfdesktop picom xfce4-notifyd nm-applet lightdm-gtk-greeter; do
+    say "proc $p $(pgrep -x "$p" >/dev/null && echo running || echo MISSING)"
+  done
+  loginctl list-sessions --no-legend 2>/dev/null | while read -r sid uid user seat tty rest; do
+    say "session $sid user=$user type=$(loginctl show-session "$sid" -p Type --value) class=$(loginctl show-session "$sid" -p Class --value) state=$(loginctl show-session "$sid" -p State --value)"
+  done
+  systemctl --failed --no-legend --plain 2>/dev/null | while read -r line; do say "failed-unit $line"; done
+  tail -n 25 /var/log/lightdm/lightdm.log 2>/dev/null | while read -r line; do say "lightdm $line"; done
+  for f in /home/*/.xsession-errors /var/log/lightdm/x-0-greeter.log /var/log/lightdm/seat0-greeter.log; do
+    [ -f "$f" ] && tail -n 25 "$f" | while read -r line; do say "log $(basename "$f") $line"; done
+  done
+  grep -h 'autologin' /etc/lightdm/lightdm.conf /etc/lightdm/lightdm.conf.d/*.conf 2>/dev/null | while read -r line; do say "conf $line"; done
+  ls /usr/share/xsessions/ 2>/dev/null | while read -r line; do say "xsession $line"; done
   ps -eo rss=,comm= --sort=-rss | head -n 25 | while read -r rss comm; do say "rss $rss $comm"; done
+  # One line with the headline numbers, easy to grep.
+  say "SUMMARY $(free -m | awk '/^Mem:/{print "used_mb="$3" total_mb="$2}') session_up_s=$SESSION_UP rootfs_used=$(df -BM --output=used / | tail -n1 | tr -d ' ')"
   say "measure-done"
 }
 
 install_disk() {
   set -e
+  # Any failing step ends the script; report which phase it died in.
+  trap 'say "install-fail rc=$? (after the last install-* line above)"' EXIT
   DISK=""
   for d in /dev/vda /dev/sda /dev/nvme0n1; do
     [ -b "$d" ] || continue
@@ -70,14 +91,29 @@ EOF
     ROOTDEV="${DISK}${P}1"
   fi
   say "install-unpack"
-  unsquashfs -f -d $T /run/live/medium/live/filesystem.squashfs > /dev/null
-  [ "$FW" = uefi ] && mount "${DISK}${P}1" $T/boot/efi
+  # Copy from the squashfs live-boot already mounted (what Calamares'
+  # unpackfs does too). unsquashfs on a 1 GB machine can stall for a very
+  # long time building its caches, so it is only the fallback.
+  SRC=""
+  for s in /run/live/rootfs/filesystem.squashfs /lib/live/mount/rootfs/filesystem.squashfs; do
+    [ -d "$s/usr" ] && { SRC="$s"; break; }
+  done
+  ( while sleep 60; do say "install-progress $(df -BM --output=used $T | tail -n1 | tr -d ' ') copied"; done ) &
+  PROG=$!
+  if [ -n "$SRC" ]; then
+    rsync -aHAX --numeric-ids "$SRC"/ $T/
+  else
+    unsquashfs -f -da 16 -fr 16 -d $T /run/live/medium/live/filesystem.squashfs > /dev/null
+  fi
+  kill $PROG 2>/dev/null || true
+  say "install-copied $(df -BM --output=used $T | tail -n1 | tr -d ' ')"
+  if [ "$FW" = uefi ]; then mount "${DISK}${P}1" $T/boot/efi; fi
   for m in dev dev/pts proc sys run; do mount --bind /$m $T/$m; done
-  [ "$FW" = uefi ] && mount --bind /sys/firmware/efi/efivars $T/sys/firmware/efi/efivars 2>/dev/null || true
-  {
-    echo "UUID=$(blkid -s UUID -o value "$ROOTDEV") / ext4 errors=remount-ro 0 1"
-    [ "$FW" = uefi ] && echo "UUID=$(blkid -s UUID -o value "${DISK}${P}1") /boot/efi vfat umask=0077 0 1"
-  } > $T/etc/fstab
+  if [ "$FW" = uefi ]; then mount --bind /sys/firmware/efi/efivars $T/sys/firmware/efi/efivars 2>/dev/null || true; fi
+  echo "UUID=$(blkid -s UUID -o value "$ROOTDEV") / ext4 errors=remount-ro 0 1" > $T/etc/fstab
+  if [ "$FW" = uefi ]; then
+    echo "UUID=$(blkid -s UUID -o value "${DISK}${P}1") /boot/efi vfat umask=0077 0 1" >> $T/etc/fstab
+  fi
   echo driftwood-test > $T/etc/hostname
   # Test account (documented in tests/README.md): user "tester", password "tester".
   chroot $T useradd -m -s /bin/bash -G sudo,audio,video,netdev,plugdev tester
@@ -105,8 +141,9 @@ EOF
   chroot $T update-grub
   sync
   for m in sys/firmware/efi/efivars run sys proc dev/pts dev; do umount $T/$m 2>/dev/null || true; done
-  [ "$FW" = uefi ] && umount $T/boot/efi
+  if [ "$FW" = uefi ]; then umount $T/boot/efi; fi
   umount $T
+  trap - EXIT
   say "install-done $FW"
   sleep 2
   systemctl poweroff
