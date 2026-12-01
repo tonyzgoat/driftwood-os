@@ -48,6 +48,7 @@ one() {
     if python3 "$HERE/lib/screen.py" "$shot" --desktop >/dev/null; then ok=0; break; fi
   done
   cp "$shot" "$RES/installed-$fw.ppm" 2>/dev/null
+  [ -f "$shot" ] && echo "  screen: $(python3 "$HERE/lib/screen.py" "$shot") after ${t}s"
   kill $pid 2>/dev/null; wait $pid 2>/dev/null
   [ $ok -eq 0 ] && echo "  PASS: installed system ($fw) reached the desktop" \
                 || echo "  FAIL: installed system ($fw) showed no desktop (see $RES/installed-$fw.ppm)"

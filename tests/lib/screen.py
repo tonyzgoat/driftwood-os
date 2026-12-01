@@ -5,8 +5,9 @@
     screen.py FILE.ppm --desktop  -> exit 0 only if it looks like the Driftwood desktop
 
 "Looks like the desktop" = not blank (many distinct colours, real variance)
-AND a light, nearly uniform menu bar across the top ~24 px (the Driftwood
-menu bar is sand-coloured in the default light mode). This rejects a black
+AND a light menu bar across the top ~24 px whose background covers most of
+it (the Driftwood menu bar is sand-coloured in the default light mode;
+its text and icons are a small share). This rejects a black
 screen, the firmware/GRUB menu, the Plymouth splash (dark, uniform) and a
 text console.
 """
@@ -59,13 +60,26 @@ def stats(path):
             strip_n += 1
     sm = strip_l / strip_n
     sv = strip_sq / strip_n - sm * sm
+    # Menu bar background: the most common luminance across the full top
+    # strip, and what share of the strip is that colour. Text, the clock
+    # and icons are a minority, so they raise the variance but not this.
+    lums = []
+    for y in range(3, min(21, h)):
+        for x in range(0, w, 3):
+            k = (y * w + x) * 3
+            lums.append(int(0.299 * px[k] + 0.587 * px[k + 1] + 0.114 * px[k + 2]))
+    lums.sort()
+    med = lums[len(lums) // 2]
+    share = sum(1 for v in lums if abs(v - med) <= 12) / len(lums)
     return dict(width=w, height=h, colours=len(colours), mean=round(mean, 1), variance=round(var, 1),
-                menubar_mean=round(sm, 1), menubar_variance=round(sv, 1))
+                menubar_mean=round(sm, 1), menubar_variance=round(sv, 1),
+                menubar_bg=med, menubar_bg_share=round(share, 2))
 
 
 def looks_like_desktop(s):
     not_blank = s["colours"] > 60 and s["variance"] > 150
-    menubar = s["menubar_mean"] > 180 and s["menubar_variance"] < 400
+    # A light bar across the top that is mostly one colour.
+    menubar = s["menubar_bg"] > 180 and s["menubar_bg_share"] > 0.75
     return not_blank and menubar
 
 

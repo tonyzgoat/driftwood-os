@@ -36,7 +36,7 @@ run_profile() {
   # stall the whole job.
   timeout -s KILL $((TIMEOUT + 60)) qemu-system-x86_64 "${ACCEL[@]}" -machine q35 -m "$mem" -smp 1 \
     -cdrom "$ISO" -boot d -vga std -display none \
-    -qmp "unix:$sock,server,nowait" -serial "file:$log" "$@" &
+    -qmp "unix:$sock,server,nowait" -serial "file:$log" "$@" 2>"$WORK/qemu-$name-$mem.err" &
   local pid=$!
   local ok=1 desktop_at="" st="" last_report=0 shots=0
   sleep 5
@@ -56,14 +56,17 @@ run_profile() {
       ok=0; echo "  desktop after ${desktop_at}s: $st"; break
     fi
   done
-  kill -0 "$pid" 2>/dev/null || [ $ok -eq 0 ] || echo "  QEMU exited early (see $log)"
-  [ "$shots" -gt 0 ] || echo "  no screendump ever succeeded (QMP unreachable)"
+  local note=""
+  kill -0 "$pid" 2>/dev/null || [ $ok -eq 0 ] || note="$note QEMU-exited-early"
+  [ "$shots" -gt 0 ] || note="$note no-screendump(QMP unreachable)"
+  [ -s "$WORK/qemu-$name-$mem.err" ] && note="$note qemu-stderr: $(head -c 300 "$WORK/qemu-$name-$mem.err" | tr '\n' ' ')"
+  [ -n "$note" ] && echo "  $note"
   cp "$shot" "$RES/boot-$name-${mem}M.ppm" 2>/dev/null
   command -v pnmtopng >/dev/null && pnmtopng "$shot" > "$RES/boot-$name-${mem}M.png" 2>/dev/null
   # $pid is the timeout wrapper; kill QEMU under it too, or it keeps running
   # and holds the disk image lock the next profile needs.
   pkill -KILL -P "$pid" 2>/dev/null; kill -9 "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
-  echo "$name ${mem}MB: $( [ $ok -eq 0 ] && echo "PASS ${desktop_at}s" || echo FAIL ) last=$st" >> "$RES/summary.txt"
+  echo "$name ${mem}MB: $( [ $ok -eq 0 ] && echo "PASS ${desktop_at}s" || echo FAIL )${note} last=$st" >> "$RES/summary.txt"
   if [ $ok -eq 0 ]; then
     echo "  PASS"
     echo "$name,${mem},pass,${desktop_at}" >> "$RES/boot-summary.csv"
@@ -87,10 +90,12 @@ if [ "$WHICH" = uefi ] || [ "$WHICH" = all ]; then
   fi
 fi
 if [ "$WHICH" = hatchbox ] || [ "$WHICH" = all ]; then
-  qemu-img create -f qcow2 "$WORK/hb.qcow2" 20G >/dev/null
-  HB=(-nic user,model=e1000 -device ahci,id=ahci -drive "if=none,id=hd,file=$WORK/hb.qcow2,format=qcow2" -device ide-hd,drive=hd,bus=ahci.0)
-  run_profile hatchbox 1024 "${HB[@]}" || fails=$((fails + 1))
-  run_profile hatchbox 2048 "${HB[@]}" || fails=$((fails + 1))
+  # A fresh blank disk per run, so no run can hold another's image lock.
+  for mem in 1024 2048; do
+    qemu-img create -f qcow2 "$WORK/hb-$mem.qcow2" 20G >/dev/null
+    HB=(-nic user,model=e1000 -device ahci,id=ahci -drive "if=none,id=hd,file=$WORK/hb-$mem.qcow2,format=qcow2" -device ide-hd,drive=hd,bus=ahci.0)
+    run_profile hatchbox "$mem" "${HB[@]}" || fails=$((fails + 1))
+  done
 fi
 echo
 [ $fails -eq 0 ] && echo "ALL BOOT TESTS PASSED" || echo "$fails BOOT TEST(S) FAILED"
