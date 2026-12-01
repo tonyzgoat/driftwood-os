@@ -27,7 +27,9 @@ trap 'rm -rf "$WORK"' EXIT
 
 run_profile() {
   local name="$1" mem="$2"; shift 2
-  local sock="$WORK/qmp-$name.sock" shot="$WORK/$name.ppm" log="$RES/boot-$name-${mem}M.log"
+  # One socket per run: QEMU can't bind a socket path a killed run left behind.
+  local sock="$WORK/qmp-$name-$mem.sock" shot="$WORK/$name-$mem.ppm" log="$RES/boot-$name-${mem}M.log"
+  rm -f "$sock" "$shot"
   echo "=== $name (${mem} MB) ==="
   local start=$(date +%s.%N) t0=$(date +%s)
   # Hard wall-clock limits everywhere: a hung QEMU or QMP call must never

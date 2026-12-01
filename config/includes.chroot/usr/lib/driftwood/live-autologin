@@ -1,0 +1,25 @@
+#!/bin/sh
+# Run by lightdm.service (ExecStartPre, see lightdm.service.d/driftwood-live.conf).
+#
+# The live session logs straight into the desktop. live-config is meant to
+# set this up, but in testing LightDM sometimes started before its edit to
+# lightdm.conf landed and showed the login screen instead, so set it here,
+# right before LightDM starts. An installed system (no boot=live) removes the
+# file and keeps whatever the installer chose.
+CONF=/etc/lightdm/lightdm.conf.d/20-driftwood-live-autologin.conf
+if grep -qw 'boot=live' /proc/cmdline; then
+  user=""
+  # live-config creates the live user (uid 1000); give it up to 30 s.
+  for _ in $(seq 1 30); do
+    user="$(getent passwd 1000 | cut -d: -f1)"
+    [ -n "$user" ] && break
+    sleep 1
+  done
+  if [ -n "$user" ]; then
+    mkdir -p /etc/lightdm/lightdm.conf.d
+    printf '[Seat:*]\nautologin-user=%s\nautologin-user-timeout=0\nautologin-session=xfce\n' "$user" > "$CONF"
+  fi
+else
+  rm -f "$CONF"
+fi
+exit 0

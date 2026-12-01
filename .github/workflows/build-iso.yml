@@ -144,7 +144,7 @@ jobs:
           [ -f $R/summary.txt ] && echo "::notice title=boot-test::$(enc < $R/summary.txt)"
           [ -f $R/install-summary.txt ] && echo "::notice title=install-test::$(tail -n 30 $R/install-summary.txt | enc)"
           [ -f $R/measure-summary.txt ] && echo "::notice title=benchmarks::$(grep -aE '^(screen|ISO|accel|measurement|SUMMARY|free-m|swap-m|systemd-analyze|graphical|rootfs|proc |session|failed-unit|conf |xsession)' $R/measure-summary.txt | head -n 60 | enc)"
-          [ -f $R/measure-summary.txt ] && echo "::notice title=session logs::$(grep -aE '^(lightdm |log )' $R/measure-summary.txt | tail -n 50 | enc)"
+          [ -f $R/measure-summary.txt ] && echo "::notice title=session logs::$(grep -aE '^(lightdm |journal |conf live|log )' $R/measure-summary.txt | tail -n 50 | enc)"
           for f in $R/install-*.log $R/installed-boot-*.log; do [ -f "$f" ] && echo "::notice title=$(basename "$f") (tail)::$(grep -a 'DRIFTWOOD-TEST\|rror\|ailed' "$f" | tail -n 25 | enc)"; done
           ls -la tests/results || true
 

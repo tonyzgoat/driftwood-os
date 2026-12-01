@@ -40,7 +40,9 @@ measure() {
     say "session $sid user=$user type=$(loginctl show-session "$sid" -p Type --value) class=$(loginctl show-session "$sid" -p Class --value) state=$(loginctl show-session "$sid" -p State --value)"
   done
   systemctl --failed --no-legend --plain 2>/dev/null | while read -r line; do say "failed-unit $line"; done
-  tail -n 25 /var/log/lightdm/lightdm.log 2>/dev/null | while read -r line; do say "lightdm $line"; done
+  grep -E 'autologin|Loading|Session pid' /var/log/lightdm/lightdm.log 2>/dev/null | head -n 20 | while read -r line; do say "lightdm $line"; done
+  journalctl -b -o short-monotonic --no-pager -u live-config.service -u lightdm.service 2>/dev/null | head -n 20 | while read -r line; do say "journal $line"; done
+  cat /etc/lightdm/lightdm.conf.d/20-driftwood-live-autologin.conf 2>/dev/null | while read -r line; do say "conf live $line"; done
   for f in /home/*/.xsession-errors /var/log/lightdm/x-0-greeter.log /var/log/lightdm/seat0-greeter.log; do
     [ -f "$f" ] && tail -n 25 "$f" | while read -r line; do say "log $(basename "$f") $line"; done
   done
@@ -54,8 +56,10 @@ measure() {
 
 install_disk() {
   set -e
-  # Any failing step ends the script; report which phase it died in.
-  trap 'say "install-fail rc=$? (after the last install-* line above)"' EXIT
+  # Any failing step ends the script; report which phase it died in and the
+  # last error messages.
+  exec 2>/tmp/install.err
+  trap 'rc=$?; say "install-fail rc=$rc (after the last install-* line above)"; tail -n 8 /tmp/install.err | while read -r l; do say "install-err $l"; done' EXIT
   DISK=""
   for d in /dev/vda /dev/sda /dev/nvme0n1; do
     [ -b "$d" ] || continue
@@ -108,7 +112,9 @@ EOF
   kill $PROG 2>/dev/null || true
   say "install-copied $(df -BM --output=used $T | tail -n1 | tr -d ' ')"
   if [ "$FW" = uefi ]; then mount "${DISK}${P}1" $T/boot/efi; fi
-  for m in dev dev/pts proc sys run; do mount --bind /$m $T/$m; done
+  say "install-chroot-setup"
+  # The squashfs has empty or missing mount points for the API filesystems.
+  for m in dev dev/pts proc sys run; do mkdir -p $T/$m; mount --bind /$m $T/$m; done
   if [ "$FW" = uefi ]; then mount --bind /sys/firmware/efi/efivars $T/sys/firmware/efi/efivars 2>/dev/null || true; fi
   echo "UUID=$(blkid -s UUID -o value "$ROOTDEV") / ext4 errors=remount-ro 0 1" > $T/etc/fstab
   if [ "$FW" = uefi ]; then
@@ -120,6 +126,7 @@ EOF
   echo 'tester:tester' | chroot $T chpasswd
   mkdir -p $T/etc/lightdm/lightdm.conf.d
   printf '[Seat:*]\nautologin-user=tester\nautologin-user-timeout=0\n' > $T/etc/lightdm/lightdm.conf.d/90-autotest.conf
+  say "install-grub"
   # GRUB from the ISO's package pool (same packages Calamares uses).
   POOL=/run/live/medium/pool
   if [ "$FW" = uefi ]; then
@@ -137,6 +144,7 @@ EOF
   fi
   chroot $T sh -c 'DEBIAN_FRONTEND=noninteractive apt-get -y purge live-boot live-boot-initramfs-tools live-config live-config-systemd calamares calamares-settings-debian 2>/dev/null || true'
   rm -f $T/usr/share/applications/driftwood-install.desktop
+  say "install-initramfs"
   chroot $T update-initramfs -u -k all
   chroot $T update-grub
   sync

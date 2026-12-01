@@ -81,5 +81,5 @@ EOF
 update-mime-database /usr/share/mime >/dev/null 2>&1 || true
 
 # ---- test hooks (inert unless driftwood.autotest= is on the command line)
-chmod 0755 /usr/lib/driftwood/autotest /usr/lib/driftwood/root-helper /usr/bin/driftwood-*
+chmod 0755 /usr/lib/driftwood/autotest /usr/lib/driftwood/live-autologin /usr/lib/driftwood/root-helper /usr/bin/driftwood-*
 systemctl enable driftwood-autotest.service
