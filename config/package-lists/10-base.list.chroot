@@ -2,6 +2,9 @@
 live-boot
 live-config
 live-config-systemd
+# live-config's user-setup step silently skips without this, so no live user
+# gets created and LightDM shows a login screen instead of the desktop.
+user-setup
 systemd-sysv
 systemd-zram-generator
 systemd-timesyncd

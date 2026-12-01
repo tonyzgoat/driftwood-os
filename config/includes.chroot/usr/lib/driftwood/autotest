@@ -59,7 +59,7 @@ install_disk() {
   # Any failing step ends the script; report which phase it died in and the
   # last error messages.
   exec 2>/tmp/install.err
-  trap 'rc=$?; say "install-fail rc=$rc (after the last install-* line above)"; tail -n 8 /tmp/install.err | while read -r l; do say "install-err $l"; done' EXIT
+  trap 'rc=$?; say "install-fail rc=$rc (after the last install-* line above)"; tail -n 8 /tmp/install.err | while read -r l; do say "install-err $l"; done; sleep 2; systemctl poweroff' EXIT
   DISK=""
   for d in /dev/vda /dev/sda /dev/nvme0n1; do
     [ -b "$d" ] || continue
@@ -142,15 +142,16 @@ EOF
   else
     chroot $T grub-install --target=i386-pc "$DISK"
   fi
-  chroot $T sh -c 'DEBIAN_FRONTEND=noninteractive apt-get -y purge live-boot live-boot-initramfs-tools live-config live-config-systemd calamares calamares-settings-debian 2>/dev/null || true'
+  chroot $T sh -c 'DEBIAN_FRONTEND=noninteractive apt-get -y purge live-boot live-boot-initramfs-tools live-config live-config-systemd user-setup calamares calamares-settings-debian 2>/dev/null || true'
   rm -f $T/usr/share/applications/driftwood-install.desktop
   say "install-initramfs"
   chroot $T update-initramfs -u -k all
   chroot $T update-grub
   sync
-  for m in sys/firmware/efi/efivars run sys proc dev/pts dev; do umount $T/$m 2>/dev/null || true; done
-  if [ "$FW" = uefi ]; then umount $T/boot/efi; fi
-  umount $T
+  # Something started in the chroot (a dpkg trigger, gpg-agent) can keep
+  # the target busy; everything is synced, so fall back to a lazy unmount.
+  fuser -km $T 2>/dev/null || true
+  umount -R $T 2>/dev/null || umount -lR $T
   trap - EXIT
   say "install-done $FW"
   sleep 2

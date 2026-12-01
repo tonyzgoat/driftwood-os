@@ -60,7 +60,9 @@ run_profile() {
   [ "$shots" -gt 0 ] || echo "  no screendump ever succeeded (QMP unreachable)"
   cp "$shot" "$RES/boot-$name-${mem}M.ppm" 2>/dev/null
   command -v pnmtopng >/dev/null && pnmtopng "$shot" > "$RES/boot-$name-${mem}M.png" 2>/dev/null
-  kill -9 "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+  # $pid is the timeout wrapper; kill QEMU under it too, or it keeps running
+  # and holds the disk image lock the next profile needs.
+  pkill -KILL -P "$pid" 2>/dev/null; kill -9 "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
   echo "$name ${mem}MB: $( [ $ok -eq 0 ] && echo "PASS ${desktop_at}s" || echo FAIL ) last=$st" >> "$RES/summary.txt"
   if [ $ok -eq 0 ]; then
     echo "  PASS"
