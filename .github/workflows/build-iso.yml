@@ -6,6 +6,11 @@ name: Build ISO
 # pushing to main or a v* tag. Tags also publish the ISO as a Release.
 on:
   workflow_dispatch:
+    inputs:
+      iso_run_id:
+        description: "Skip the build and test the ISO from this earlier run ID"
+        required: false
+        default: ""
   push:
     branches: [main]
     tags: ["v*"]
@@ -13,6 +18,7 @@ on:
 
 permissions:
   contents: write   # only used to attach the ISO to a Release on v* tags
+  actions: read     # download the ISO artifact from an earlier run
 
 concurrency:
   group: build-iso-${{ github.ref }}
@@ -20,6 +26,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ !inputs.iso_run_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -89,14 +96,17 @@ jobs:
 
   boot-test:
     needs: build
+    if: ${{ always() && (needs.build.result == 'success' || inputs.iso_run_id) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: driftwood-iso
           path: out
+          run-id: ${{ inputs.iso_run_id || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Install QEMU and enable KVM
         run: |
@@ -106,16 +116,33 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm || echo "no KVM: tests run in slow emulation"
 
+      # Each test has its own time limit so one hang can't eat the job and
+      # skip the results upload. Results also go to annotations, which can
+      # be read without a GitHub login.
       - name: Boot test (BIOS, UEFI, Hatchbox preset)
+        timeout-minutes: 45
         run: bash tests/boot-test.sh out/*.iso all
 
       - name: Install test (BIOS + UEFI)
         if: always()
-        run: bash tests/install-test.sh out/*.iso both
+        timeout-minutes: 60
+        run: bash tests/install-test.sh out/*.iso both 2>&1 | tee tests/results/install-summary.txt
 
       - name: Benchmarks
         if: always()
-        run: bash tests/measure.sh out/*.iso | tee tests/results/measure-summary.txt
+        timeout-minutes: 20
+        run: bash tests/measure.sh out/*.iso 2>&1 | tee tests/results/measure-summary.txt
+
+      - name: Report results
+        if: always()
+        run: |
+          mkdir -p tests/results
+          enc() { sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'; }
+          [ -f tests/results/summary.txt ] && echo "::notice title=boot-test::$(enc < tests/results/summary.txt)"
+          [ -f tests/results/install-summary.txt ] && echo "::notice title=install-test::$(tail -n 30 tests/results/install-summary.txt | enc)"
+          [ -f tests/results/measure-summary.txt ] && echo "::notice title=benchmarks::$(tail -n 45 tests/results/measure-summary.txt | enc)"
+          for f in tests/results/*.log; do [ -f "$f" ] && echo "::notice title=$(basename "$f") (tail)::$(tail -n 25 "$f" | tr -d '\r' | enc)"; done
+          ls -la tests/results || true
 
       - name: Upload test results
         if: always()

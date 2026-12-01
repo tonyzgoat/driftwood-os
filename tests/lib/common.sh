@@ -9,6 +9,28 @@ find_ovmf() {
   done
 }
 
+# ovmf_setup DIR -> sets OVMF_ARGS: read-only firmware code + a private,
+# writable copy of the matching variable store. (Giving QEMU only the CODE
+# file leaves UEFI without NVRAM, and it may never reach the boot loader.)
+ovmf_setup() {
+  local dir="$1" code vars
+  OVMF_ARGS=()
+  for pair in "/usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_VARS_4M.fd" \
+              "/usr/share/OVMF/OVMF_CODE.fd /usr/share/OVMF/OVMF_VARS.fd"; do
+    set -- $pair; code="$1"; vars="$2"
+    if [ -f "$code" ] && [ -f "$vars" ]; then
+      cp "$vars" "$dir/ovmf-vars-$$-$RANDOM.fd"
+      OVMF_ARGS=(-drive "if=pflash,format=raw,unit=0,readonly=on,file=$code"
+                 -drive "if=pflash,format=raw,unit=1,file=$(ls -1t "$dir"/ovmf-vars-*.fd | head -n1)")
+      return 0
+    fi
+  done
+  for f in /usr/share/ovmf/OVMF.fd /usr/share/qemu/OVMF.fd; do   # combined image
+    [ -f "$f" ] && { cp "$f" "$dir/ovmf-$$.fd"; OVMF_ARGS=(-drive "if=pflash,format=raw,file=$dir/ovmf-$$.fd"); return 0; }
+  done
+  return 1
+}
+
 # extract_boot ISO DIR -> DIR/vmlinuz DIR/initrd.img and prints the live append line
 extract_boot() {
   local iso="$1" dir="$2"

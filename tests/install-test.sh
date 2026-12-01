@@ -23,13 +23,12 @@ one() {
   local fw="$1" disk="$WORK/disk-$1.qcow2" fwargs=()
   qemu-img create -f qcow2 "$disk" 20G >/dev/null
   if [ "$fw" = uefi ]; then
-    local ovmf; ovmf="$(find_ovmf)"; [ -n "$ovmf" ] || { echo "no OVMF"; return 1; }
-    cp "$ovmf" "$WORK/ovmf-$fw.fd"
-    fwargs=(-drive "if=pflash,format=raw,file=$WORK/ovmf-$fw.fd")
+    ovmf_setup "$WORK" || { echo "no OVMF"; return 1; }
+    fwargs=("${OVMF_ARGS[@]}")
   fi
   echo "=== install ($fw) ==="
   local log="$RES/install-$fw.log"; : > "$log"
-  timeout 3600 qemu-system-x86_64 "${ACCEL[@]}" -machine q35 -m 1024 -smp 1 "${fwargs[@]}" \
+  timeout -s KILL 1500 qemu-system-x86_64 "${ACCEL[@]}" -machine q35 -m 1024 -smp 1 "${fwargs[@]}" \
     -cdrom "$ISO" -drive "file=$disk,if=virtio,format=qcow2" \
     -kernel "$WORK/boot/vmlinuz" -initrd "$WORK/boot/initrd.img" \
     -append "$LIVE_APPEND driftwood.autotest=install systemd.unit=multi-user.target" \

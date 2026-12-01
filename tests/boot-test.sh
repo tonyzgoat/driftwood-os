@@ -23,40 +23,43 @@ mkdir -p "$RES"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-ACCEL=(-accel tcg)
-[ -w /dev/kvm ] && ACCEL=(-accel kvm -cpu host)
-
-find_ovmf() {
-  for f in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd /usr/share/ovmf/OVMF.fd /usr/share/qemu/OVMF.fd; do
-    [ -f "$f" ] && { echo "$f"; return; }
-  done
-}
+. "$HERE/lib/common.sh"     # ACCEL, ovmf_setup
 
 run_profile() {
   local name="$1" mem="$2"; shift 2
   local sock="$WORK/qmp-$name.sock" shot="$WORK/$name.ppm" log="$RES/boot-$name-${mem}M.log"
   echo "=== $name (${mem} MB) ==="
-  local start=$(date +%s.%N)
-  qemu-system-x86_64 "${ACCEL[@]}" -machine q35 -m "$mem" -smp 1 \
+  local start=$(date +%s.%N) t0=$(date +%s)
+  # Hard wall-clock limits everywhere: a hung QEMU or QMP call must never
+  # stall the whole job.
+  timeout -s KILL $((TIMEOUT + 60)) qemu-system-x86_64 "${ACCEL[@]}" -machine q35 -m "$mem" -smp 1 \
     -cdrom "$ISO" -boot d -vga std -display none \
     -qmp "unix:$sock,server,nowait" -serial "file:$log" "$@" &
   local pid=$!
-  local ok=1 t=0 desktop_at=""
+  local ok=1 desktop_at="" st="" last_report=0 shots=0
   sleep 5
-  while [ $t -lt "$TIMEOUT" ]; do
-    sleep 5; t=$((t + 5))
-    python3 "$HERE/lib/qmp.py" "$sock" screendump "{\"filename\": \"$shot\"}" >/dev/null 2>&1 || continue
-    local st
-    st="$(python3 "$HERE/lib/screen.py" "$shot" 2>/dev/null)"
-    if python3 "$HERE/lib/screen.py" "$shot" --desktop >/dev/null 2>&1; then
+  while [ $(( $(date +%s) - t0 )) -lt "$TIMEOUT" ] && kill -0 "$pid" 2>/dev/null; do
+    sleep 5
+    timeout 25 python3 "$HERE/lib/qmp.py" "$sock" screendump "{\"filename\": \"$shot\"}" >/dev/null 2>&1 || continue
+    shots=$((shots + 1))
+    st="$(timeout 25 python3 "$HERE/lib/screen.py" "$shot" 2>/dev/null)"
+    # A screenshot every minute, so a failure shows how far boot got.
+    if [ $(( $(date +%s) - last_report )) -ge 60 ]; then
+      last_report=$(date +%s)
+      echo "  t=$(( last_report - t0 ))s $st"
+      command -v pnmtopng >/dev/null && pnmtopng "$shot" > "$RES/boot-$name-${mem}M-t$(( last_report - t0 )).png" 2>/dev/null
+    fi
+    if echo "$st" | grep -q '"desktop": true'; then
       desktop_at="$(echo "$(date +%s.%N) - $start" | bc)"
       ok=0; echo "  desktop after ${desktop_at}s: $st"; break
     fi
   done
+  kill -0 "$pid" 2>/dev/null || [ $ok -eq 0 ] || echo "  QEMU exited early (see $log)"
+  [ "$shots" -gt 0 ] || echo "  no screendump ever succeeded (QMP unreachable)"
   cp "$shot" "$RES/boot-$name-${mem}M.ppm" 2>/dev/null
   command -v pnmtopng >/dev/null && pnmtopng "$shot" > "$RES/boot-$name-${mem}M.png" 2>/dev/null
-  # RAM after login, measured inside the guest is in benchmarks; here we only check it boots.
-  kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+  kill -9 "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+  echo "$name ${mem}MB: $( [ $ok -eq 0 ] && echo "PASS ${desktop_at}s" || echo FAIL ) last=$st" >> "$RES/summary.txt"
   if [ $ok -eq 0 ]; then
     echo "  PASS"
     echo "$name,${mem},pass,${desktop_at}" >> "$RES/boot-summary.csv"
@@ -67,17 +70,16 @@ run_profile() {
   return $ok
 }
 
+echo "accel: ${ACCEL[*]}  timeout per profile: ${TIMEOUT}s  ISO: $ISO" | tee "$RES/summary.txt"
 fails=0
 NET_VIRTIO=(-nic user,model=virtio-net-pci)
 if [ "$WHICH" = bios ] || [ "$WHICH" = all ]; then
   run_profile bios 1024 "${NET_VIRTIO[@]}" || fails=$((fails + 1))
 fi
 if [ "$WHICH" = uefi ] || [ "$WHICH" = all ]; then
-  OVMF="$(find_ovmf)"
-  if [ -z "$OVMF" ]; then echo "OVMF not found (apt install ovmf)"; fails=$((fails + 1))
+  if ! ovmf_setup "$WORK"; then echo "OVMF not found (apt install ovmf)"; fails=$((fails + 1))
   else
-    cp "$OVMF" "$WORK/ovmf.fd"
-    run_profile uefi 1024 "${NET_VIRTIO[@]}" -drive "if=pflash,format=raw,file=$WORK/ovmf.fd" || fails=$((fails + 1))
+    run_profile uefi 1024 "${NET_VIRTIO[@]}" "${OVMF_ARGS[@]}" || fails=$((fails + 1))
   fi
 fi
 if [ "$WHICH" = hatchbox ] || [ "$WHICH" = all ]; then
