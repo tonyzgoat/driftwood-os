@@ -2,7 +2,7 @@
 
 ## Open issues
 
-- **Idle RAM is 577 MB, not the < 350 MB target** (see `benchmarks.md` for
+- **Idle RAM is 517 MB, not the < 350 MB target** (see `benchmarks.md` for
   the breakdown). 1 GB machines work, but with little headroom for a browser.
 - **Live boot to desktop takes about 20 s of uptime** (30–35 s from power-on
   including firmware and the boot menu). The installed system makes the

@@ -13,8 +13,8 @@
    - **With non-free firmware**: use this if Wi-Fi or graphics don't work
      without vendor firmware. The firmware is then also installed.
    - **Load to RAM**: runs entirely from memory (needs 3 GB).
-3. The live desktop starts without a password. Double-click **Install
-   Driftwood** on the desktop to install. You can choose to erase the disk,
+3. The live desktop starts without a password. Click **Install
+   Driftwood**, the first pinned icon in the dock, to install. You can choose to erase the disk,
    install alongside another system, or partition manually, and you can
    encrypt the disk.
 
@@ -25,7 +25,8 @@ The live session runs on 1 GB of RAM. In a virtual machine, give it 1–2 GB.
 | | |
 |---|---|
 | **Menu bar** (top) | Driftwood menu at the left (About this PC, System Settings, App Store, Applications, Sleep, Restart, Shut Down, Lock, Log Out), the current app's menus if the app shares them, then search, status icons, Wi-Fi, sound, battery, clock and notifications at the right |
-| **Dock** (bottom) | the Applications grid, pinned and running apps (a dot under running ones), then Trash. Right-click an app to pin it, or drag one from the Applications grid. Drop files on Trash to delete them. The dock hides when a window covers it |
+| **Dock** (bottom) | the Applications grid, pinned and running apps (a dot under running ones), then Trash. Right-click an app to pin it, or drag one from the Applications grid. Drop files on Trash to delete them. The dock stays visible; System Settings > Dock can make it hide |
+| **Desktop** | just the wallpaper, to save about 50 MB of memory. Your Desktop folder is in Files; System Settings > Dock > Show files on the desktop turns the icons on |
 | **Windows** | close/minimise/maximise are the round buttons at the left of the title bar. Double-click the title bar to maximise. Drag a window to a screen edge to tile it |
 | **Find** (Super+Space) | type an app's name, a file name, a setting, or a sum like `12*7+3`. Enter opens the result or copies the answer |
 | **Overview** (Super+Tab) | all open windows at once. Click one to switch to it |
