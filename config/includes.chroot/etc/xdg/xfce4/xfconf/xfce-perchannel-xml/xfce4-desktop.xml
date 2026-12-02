@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Driftwood desktop: a clean wallpaper. Only drives and files the user
-     puts on the Desktop show (no Home / File System / Trash icons — those
-     live in the dock and the file manager sidebar). The wallpaper itself is
-     set per monitor by driftwood-session. -->
+<!-- Driftwood desktop: just the wallpaper, no icons. File icons (style 2)
+     make the desktop start Thunar and the thumbnail service at every login,
+     about 51 MB of idle RAM (measured in CI), so they're off by default.
+     The Desktop folder is still in Files; Settings > Desktop & Dock can turn
+     the icons back on. The wallpaper is set per monitor by driftwood-session. -->
 <channel name="xfce4-desktop" version="1.0">
   <property name="desktop-icons" type="empty">
-    <property name="style" type="int" value="2"/>
+    <property name="style" type="int" value="0"/>
     <property name="icon-size" type="uint" value="56"/>
     <property name="tooltip-size" type="double" value="64"/>
     <!-- No thumbnails on the desktop: otherwise the thumbnail service

@@ -45,15 +45,8 @@ def live_desktop():
             os.remove(os.path.join(desk, stray))
         except OSError:
             pass
-    src = "/usr/share/applications/driftwood-install.desktop"
-    dst = os.path.join(desk, "driftwood-install.desktop")
-    if os.path.exists(src) and not os.path.exists(dst):
-        shutil.copyfile(src, dst)
-        os.chmod(dst, 0o755)
-        # Mark as trusted so xfdesktop launches it without a warning.
-        subprocess.call(["gio", "set", dst, "metadata::xfce-exe-checksum",
-                         subprocess.run(["sha256sum", dst], stdout=subprocess.PIPE,
-                                        text=True).stdout.split()[0]])
+    # "Install Driftwood" is pinned first in the dock (docklike-21.rc); the
+    # installers remove it from the installed system.
 
 
 def main():

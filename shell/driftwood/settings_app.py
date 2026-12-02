@@ -273,6 +273,11 @@ class SettingsWindow(Gtk.ApplicationWindow):
         size.connect("value-changed", lambda w: (self.save(dock_size=int(w.get_value())),
                                                  appearance.set_dock(self.settings)))
         v.pack_start(row("Dock size", size), False, False, 0)
+        icons = Gtk.Switch(active=appearance.desktop_icons_enabled())
+        icons.connect("notify::active", lambda w, _p: appearance.set_desktop_icons(w.get_active()))
+        v.pack_start(row("Show files on the desktop", icons), False, False, 0)
+        v.pack_start(dim("Off by default: showing desktop files keeps the file manager and the "
+                         "thumbnail service running, about 50 MB of memory."), False, False, 0)
         v.pack_start(dim("Pin an app: right-click its icon in the dock and choose “Pin to Dock”, "
                          "or drag it from the Applications grid onto the dock. "
                          "Drop files on the Trash to delete them."), False, False, 0)

@@ -115,6 +115,15 @@ def set_wallpaper(path):
         xfconf("xfce4-desktop", k.replace("last-image", "image-style"), 5, "int")  # zoomed
 
 
+def desktop_icons_enabled():
+    return run("xfconf-query", "-c", "xfce4-desktop", "-p", "/desktop-icons/style").strip() == "2"
+
+
+def set_desktop_icons(on):
+    """2 = file icons (Desktop folder + drives), 0 = wallpaper only."""
+    xfconf("xfce4-desktop", "/desktop-icons/style", 2 if on else 0, "int")
+
+
 def set_dock(settings):
     xfconf("xfce4-panel", "/panels/panel-2/autohide-behavior", 1 if settings.get("dock_autohide", False) else 0, "uint")
     size = int(settings.get("dock_size", 56))
